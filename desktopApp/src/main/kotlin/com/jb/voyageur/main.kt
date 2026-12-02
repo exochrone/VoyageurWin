@@ -23,10 +23,10 @@ fun main() {
     val hauteur: Int
 
     if (savedWidthPref == -1 || savedHeightPref == -1) {
-        largeur = 600
+        largeur = 620
         hauteur = minOf(915, hauteurEcran).coerceAtLeast(768)
     } else {
-        largeur = maxOf(600, savedWidthPref)
+        largeur = maxOf(620, savedWidthPref)
         hauteur = minOf(savedHeightPref, hauteurEcran).coerceAtLeast(768)
     }
 
@@ -43,7 +43,7 @@ fun main() {
             App()
 
             LaunchedEffect(Unit) {
-                window.minimumSize = java.awt.Dimension(600, 768)
+                window.minimumSize = java.awt.Dimension(620, 768)
             }
 
             // Mémorisation de la taille lors du redimensionnement

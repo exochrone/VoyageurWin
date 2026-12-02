@@ -84,7 +84,14 @@ fun CompetenceRow(
         }
     }
 
-    val scoreDisplay = (if (niveauActuel > 0) "+$niveauActuel" else niveauActuel.toString()) + if (niveauArchetypeAtteint) "*" else ""
+    val signe = when { niveauActuel > 0 -> "+"; niveauActuel < 0 -> "-"; else -> "" }
+    val nombre = kotlin.math.abs(niveauActuel).toString() + if (niveauArchetypeAtteint) "*" else ""
+    val couleurNiveau = when {
+        isVerrouille -> Color.DarkGray
+        atBorne || isForceRed -> Color.Red
+        niveauActuel == niveauBase -> Color.Black
+        else -> VoyageurColors.ValeurCaracteristique
+    }
 
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -118,24 +125,32 @@ fun CompetenceRow(
             )
         }
 
-        Box(modifier = Modifier.weight(0.15f), contentAlignment = Alignment.CenterEnd) {
-            Text(
-                text = scoreDisplay,
-                fontFamily = FontFamily.Serif,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                color = when {
-                    isVerrouille -> Color.DarkGray
-                    atBorne || isForceRed -> Color.Red
-                    niveauActuel == niveauBase -> Color.Black
-                    else -> VoyageurColors.ValeurCaracteristique
-                },
-                textAlign = TextAlign.End,
+        Box(modifier = Modifier.weight(0.15f), contentAlignment = Alignment.CenterStart) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
                     .wrapContentWidth()
                     .then(valueHoverModifier)
                     .clickable { if (isVerrouille) onVerrouilleClick() else showSaisieDialog = true }
-            )
+            ) {
+                Text(
+                    text = signe,
+                    modifier = Modifier.width(12.dp),
+                    fontFamily = FontFamily.Serif,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = couleurNiveau,
+                    textAlign = TextAlign.Center
+                )
+                Text(
+                    text = nombre,
+                    fontFamily = FontFamily.Serif,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = couleurNiveau,
+                    textAlign = TextAlign.Start
+                )
+            }
         }
 
         Text(
