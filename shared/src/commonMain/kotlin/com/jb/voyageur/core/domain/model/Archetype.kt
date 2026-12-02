@@ -29,3 +29,15 @@ data class Archetype(
         )
     }
 }
+
+fun Archetype.calculerQuantitesRestantes(): Map<Int, Int> {
+    val utilises = niveaux.values
+        .groupingBy { it }
+        .eachCount()
+
+    return Archetype.NIVEAUX_DISPONIBLES
+        .filterKeys { it > 0 }
+        .mapValues { (niveau, total) ->
+            (total - (utilises[niveau] ?: 0)).coerceAtLeast(0)
+        }
+}

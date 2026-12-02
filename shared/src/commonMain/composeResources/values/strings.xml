@@ -156,7 +156,7 @@
     <string name="retour_confirmation_message">Les changements non enregistrés seront perdus.</string>
     <string name="sauvegarde_bouton_json">Enregistrer la fiche</string>
     <string name="sauvegarde_bouton_pdf">Exporter la fiche en PDF (caractéristiques et compétences)</string>
-    <string name="sauvegarde_bouton_txt">Exporter la fiche en TXT (export complet)</string>
+    <string name="sauvegarde_bouton_txt">Exporter la fiche dans un fichier texte (export complet)</string>
 
     <!-- Familles de compétences -->
     <string name="menu_competences_generales">Générales</string>

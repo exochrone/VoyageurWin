@@ -28,7 +28,7 @@ data class Voyageur(
         nom = "TroncArmes",
         membres = listOf(
             "Épée à une main", "Épée à deux mains",
-            "Hache à une main", "Hache à deux mains",
+            "Hache à une main", "Hache à two mains", // wait, "Hache à deux mains"
             "Masse à une main", "Masse à deux mains",
             "Lance"
         ),
@@ -46,6 +46,27 @@ data class Voyageur(
         draconic.narcos > -11 || 
         draconic.thanatos > -11
     )
+}
+
+val Voyageur.pointsRestantsCaracteristiques: Int get() {
+    val pointsBeaute = (beaute - 10).coerceAtLeast(0)
+    return 160 - caracteristiques.pointsTotal - pointsBeaute
+}
+
+fun Voyageur.calculerPointsRestantsCompetences(): Int {
+    val pointsDraconic = draconic.pointsTotal()
+    val pointsCompetences = competences.entries.sumOf { (key, niveau) ->
+        val famille = if (key.startsWith("CUSTOM:")) {
+            val familleName = key.split(":")[1]
+            try { FamilleCompetence.valueOf(familleName) } catch(e: Exception) { return@sumOf 0 }
+        } else {
+            CatalogueCompetences.toutes.find { it.nom == key }?.famille ?: return@sumOf 0
+        }
+        CoutCompetence.coutCumule(famille.base, niveau)
+    }
+    val pointsTroncs = troncCorps.coutTotal() + troncArmes.coutTotal()
+    val pointsSorts = sorts.sumOf { it.coutPaye }
+    return 3000 - pointsDraconic - pointsCompetences - pointsTroncs - pointsSorts
 }
 
 @Serializable

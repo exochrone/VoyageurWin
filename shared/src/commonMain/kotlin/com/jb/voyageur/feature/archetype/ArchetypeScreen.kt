@@ -100,15 +100,19 @@ fun ArchetypeContent(
                 Text(
                     text       = stringResource(Res.string.archetype_niveau),
                     fontFamily = FontFamily.Serif,
-                    fontSize   = 14.sp,
+                    fontSize   = 10.sp,
                     fontWeight = FontWeight.Bold,
+                    maxLines   = 1,
+                    softWrap   = false,
                     color      = if (uiState.estComplet) VoyageurColors.NomCaracteristique.copy(alpha = 0.3f) else VoyageurColors.NomCaracteristique
                 )
                 Text(
                     text       = "Nombre",
                     fontFamily = FontFamily.Serif,
-                    fontSize   = 14.sp,
+                    fontSize   = 10.sp,
                     fontWeight = FontWeight.Bold,
+                    maxLines   = 1,
+                    softWrap   = false,
                     color      = if (uiState.estComplet) VoyageurColors.NomCaracteristique.copy(alpha = 0.3f) else VoyageurColors.NomCaracteristique,
                     modifier   = Modifier.padding(end = 8.dp)
                 )
