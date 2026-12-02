@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.jb.voyageur.core.ui.composable.ParcheminBackground
+import com.jb.voyageur.core.ui.theme.VoyageurColors
 import com.jb.voyageur.core.ui.util.rememberFileSaver
 import com.jb.voyageur.feature.main.MainViewModel
 import com.jb.voyageur.feature.main.PdfExportState
@@ -52,7 +53,7 @@ fun SauvegardeScreen(
                     .height(96.dp),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.Black
+                    containerColor = VoyageurColors.DialogText
                 ),
                 shape = MaterialTheme.shapes.small
             ) {
@@ -78,7 +79,7 @@ fun SauvegardeScreen(
                     .height(96.dp),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.Black
+                    containerColor = VoyageurColors.DialogText
                 ),
                 shape = MaterialTheme.shapes.small
             ) {
@@ -105,7 +106,7 @@ fun SauvegardeScreen(
                     .height(96.dp),
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.Black
+                    containerColor = VoyageurColors.DialogText
                 ),
                 shape = MaterialTheme.shapes.small
             ) {

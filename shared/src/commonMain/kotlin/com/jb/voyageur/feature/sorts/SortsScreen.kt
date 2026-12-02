@@ -239,7 +239,7 @@ fun SortsContent(
                     }
 
                     Surface(
-                        color = VoyageurColors.ParcheminBase,
+                        color = VoyageurColors.ParcheminBase.copy(alpha = 0.3f),
                         shadowElevation = 0.dp,
                         modifier = Modifier.fillMaxWidth()
                     ) {

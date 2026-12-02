@@ -165,10 +165,10 @@ fun CompetencesScreen(
                             
                         var finalDescription = aide.description
                         if (item != null && niveauArchetype != null && item.niveauActuel == niveauArchetype) {
-                            finalDescription += "\n\nNiveau d'archétype atteint"
+                            finalDescription += "\nNiveau d'archétype atteint"
                         }
                         if (item?.estVerrouilleParSorts == true && item?.competence?.famille == FamilleCompetence.DRACONIC) {
-                            finalDescription += "\n\n" + stringResource(Res.string.sorts_voie_verrouillee)
+                            finalDescription += "\n" + stringResource(Res.string.sorts_voie_verrouillee)
                         }
 
                         AideBottomSheet(
@@ -408,11 +408,11 @@ fun CompetencesContent(
                         verticalAlignment = Alignment.Top
                     ) { page ->
                         val colonne = uiState.colonnes[page]
-                        Column(modifier = Modifier.fillMaxSize()) {
-                            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                        Box(modifier = Modifier.fillMaxSize()) {
+                            Column(modifier = Modifier.fillMaxSize()) {
                                 LazyColumn(
                                     state = etatPour(colonne.famille.name),
-                                    modifier = Modifier.fillMaxSize(),
+                                    modifier = Modifier.weight(1f),
                                     contentPadding = PaddingValues(start = 0.dp, end = 12.dp, top = 12.dp, bottom = 8.dp)
                                 ) {
                                     items(colonne.items, key = { 
@@ -471,51 +471,51 @@ fun CompetencesContent(
                                         HorizontalDivider(color = VoyageurColors.NomCaracteristique.copy(alpha = 0.06f))
                                     }
                                 }
-                                BarreDefilement(
-                                    state = etatPour(colonne.famille.name),
-                                    modifier = Modifier.align(Alignment.TopEnd).fillMaxHeight()
-                                )
-                            }
 
-                            // Zone d'aide fixe en bas de l'onglet
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(125.dp)
-                                    .verticalScroll(rememberScrollState())
-                                    .padding(end = 12.dp)
-                            ) {
-                                if (aideActive != null) {
-                                    val estDansCetteColonne = colonne.items.any {
-                                        when(it) {
-                                            is CompetenceUiItem.Individuelle -> (it.customKey ?: it.competence.nom) == aideActive
-                                            else -> false
+                                // Zone d'aide fixe en bas de l'onglet
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(125.dp)
+                                        .verticalScroll(rememberScrollState())
+                                        .padding(end = 12.dp)
+                                ) {
+                                    if (aideActive != null) {
+                                        val estDansCetteColonne = colonne.items.any {
+                                            when(it) {
+                                                is CompetenceUiItem.Individuelle -> (it.customKey ?: it.competence.nom) == aideActive
+                                                else -> false
+                                            }
                                         }
-                                    }
-                                    if (estDansCetteColonne) {
-                                        val aide = viewModel.aideCompetenceProvider.pour(aideActive)
-                                        var finalDescription = aide.description
-                                        val item = uiState.colonnes.flatMap { it.items }
-                                            .filterIsInstance<CompetenceUiItem.Individuelle>()
-                                            .find { (it.customKey ?: it.competence.nom) == aideActive }
-                                        val niveauArchetype = uiState.niveauxArchetype[aideActive]
-                                            
-                                        if (item != null && niveauArchetype != null && item.niveauActuel == niveauArchetype) {
-                                            finalDescription += "\n\nNiveau d'archétype atteint"
-                                        }
-                                        if (item?.estVerrouilleParSorts == true && item?.competence?.famille == FamilleCompetence.DRACONIC) {
-                                            finalDescription += "\n\n" + stringResource(Res.string.sorts_voie_verrouillee)
-                                        }
+                                        if (estDansCetteColonne) {
+                                            val aide = viewModel.aideCompetenceProvider.pour(aideActive)
+                                            var finalDescription = aide.description
+                                            val item = uiState.colonnes.flatMap { it.items }
+                                                .filterIsInstance<CompetenceUiItem.Individuelle>()
+                                                .find { (it.customKey ?: it.competence.nom) == aideActive }
+                                            val niveauArchetype = uiState.niveauxArchetype[aideActive]
+                                                
+                                            if (item != null && niveauArchetype != null && item.niveauActuel == niveauArchetype) {
+                                                finalDescription += "\nNiveau d'archétype atteint"
+                                            }
+                                            if (item?.estVerrouilleParSorts == true && item?.competence?.famille == FamilleCompetence.DRACONIC) {
+                                                finalDescription += "\n" + stringResource(Res.string.sorts_voie_verrouillee)
+                                            }
 
-                                        InfoAideContent(titre = aide.titre, description = finalDescription)
+                                            InfoAideContent(titre = aide.titre, description = finalDescription)
+                                        }
                                     }
                                 }
                             }
+                            BarreDefilement(
+                                state = etatPour(colonne.famille.name),
+                                modifier = Modifier.align(Alignment.TopEnd).fillMaxHeight()
+                            )
                         }
                     }
 
                     Surface(
-                        color = VoyageurColors.ParcheminBase,
+                        color = VoyageurColors.ParcheminBase.copy(alpha = 0.3f),
                         shadowElevation = 0.dp,
                         modifier = Modifier.fillMaxWidth()
                     ) {
