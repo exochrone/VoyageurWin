@@ -3,6 +3,8 @@ package com.jb.voyageur.core.domain.usecase
 import com.jb.voyageur.core.domain.model.*
 import com.jb.voyageur.core.domain.repository.VoyageurRepository
 import com.jb.voyageur.core.ui.util.FormatPhysique
+import org.jetbrains.compose.resources.getString
+import voyageur.shared.generated.resources.*
 
 class ExportVoyageurTxtUseCase(
     private val voyageurRepository: VoyageurRepository
@@ -12,7 +14,7 @@ class ExportVoyageurTxtUseCase(
         return generateTxt(voyageur)
     }
 
-    private fun generateTxt(v: Voyageur): String {
+    private suspend fun generateTxt(v: Voyageur): String {
         val sb = StringBuilder()
 
         fun section(title: String) {
@@ -27,16 +29,41 @@ class ExportVoyageurTxtUseCase(
         // 2. CARACTÉRISTIQUES
         section("CARACTÉRISTIQUES")
         sb.append(String.format("%-25s  %s\n", "Sexe", if (v.sexe == Sexe.HOMME) "Homme" else "Femme"))
+        sb.append(String.format("%-25s  %s\n", "Haut-rêvant", if (v.hautRevant) "Oui" else "Non"))
         sb.append(String.format("%-25s  %s\n", "Âge", v.age?.toString() ?: "—"))
         sb.append(String.format("%-25s  %s\n", "Taille", v.tailleCm?.let { FormatPhysique.formatTailleCm(it) } ?: "—"))
         sb.append(String.format("%-25s  %s\n", "Poids", v.poidsKg?.let { FormatPhysique.formatPoids(it) } ?: "—"))
         sb.append(String.format("%-25s  %s\n", "Cheveux", v.cheveux.ifBlank { "—" }))
         sb.append(String.format("%-25s  %s\n", "Yeux", v.yeux.ifBlank { "—" }))
-        sb.append(String.format("%-25s  %d\n", "Beauté", v.beaute))
+
+        val beauteRes = when (v.beaute) {
+            3 -> Res.string.beaute_3
+            4 -> Res.string.beaute_4
+            5 -> Res.string.beaute_5
+            6 -> Res.string.beaute_6
+            7 -> Res.string.beaute_7
+            8 -> Res.string.beaute_8
+            9 -> Res.string.beaute_9
+            10 -> Res.string.beaute_10
+            11 -> Res.string.beaute_11
+            12 -> Res.string.beaute_12
+            13 -> Res.string.beaute_13
+            14 -> Res.string.beaute_14
+            15 -> Res.string.beaute_15
+            16 -> Res.string.beaute_16
+            else -> null
+        }
+        val beauteDisplay = if (beauteRes != null) {
+            val adj = getString(beauteRes).lowercase()
+            "${v.beaute} ($adj)"
+        } else {
+            v.beaute.toString()
+        }
+        sb.append(String.format("%-25s  %s\n", "Beauté", beauteDisplay))
+
         sb.append(String.format("%-25s  %s\n", "Latéralité", if (v.lateralite == Lateralite.DROITIER) "Droitier" else "Gaucher"))
         sb.append(String.format("%-25s  %s\n", "Heure de naissance", v.heureNaissance.label))
-        sb.append(String.format("%-25s  %s\n", "Signes particuliers", v.signeParticulier.ifBlank { "—" }))
-        sb.append(String.format("%-25s  %s\n", "Haut-rêvant", if (v.hautRevant) "Oui" else "Non"))
+        sb.append(String.format("%-25s  %s\n\n", "Signes particuliers", v.signeParticulier.ifBlank { "—" }))
 
         val caracs = v.caracteristiques
         val cList = listOf(
@@ -61,20 +88,26 @@ class ExportVoyageurTxtUseCase(
         )
         cList.forEach { (k, valNum) ->
             sb.append(String.format("%-25s  %d\n", k, valNum))
+            if (k == "Chance") {
+                sb.append("\n")
+            }
         }
 
         val ptsRestantsCarac = v.pointsRestantsCaracteristiques
         if (ptsRestantsCarac > 0) {
-            sb.append(String.format("%-25s  %d\n", "Points restants", ptsRestantsCarac))
+            sb.append(String.format("%-25s  %d\n\n", "Points restants", ptsRestantsCarac))
+        } else {
+            sb.append("\n")
         }
 
+        val bonusDomStr = if (caracs.bonusDommages > 0) "+${caracs.bonusDommages}" else caracs.bonusDommages.toString()
         val secList = listOf(
             "Vie" to caracs.pointsDeVie.toString(),
             "Endurance" to caracs.endurance.toString(),
             "SUST" to caracs.sustentation.toString(),
             "SC" to caracs.seuilConstitution.toString(),
             "Encombrement" to "%.1f".format(caracs.encombrement),
-            "Bonus Dommages" to (if (caracs.bonusDommages > 0) "+${caracs.bonusDommages}" else caracs.bonusDommages.toString())
+            "+Dom" to bonusDomStr
         )
         secList.forEach { (k, valStr) ->
             sb.append(String.format("%-25s  %s\n", k, valStr))
@@ -189,18 +222,21 @@ class ExportVoyageurTxtUseCase(
         if (v.equipement.isEmpty()) {
             sb.append("Aucun objet possédé.\n")
         } else {
-            sb.append(String.format("  %-35s  %-8s  %-12s  %-12s\n", "Objet", "Quantité", "Prix total", "Encombrement"))
+            sb.append(String.format("  %-35s  %-8s  %-12s  %-12s\n", "Objet", "Quantité", "Prix", "Encombrement"))
             sb.append("  " + "-".repeat(75) + "\n")
             var totalPrix = 0
             var totalEnc = 0f
             v.equipement.forEach { obj ->
                 totalPrix += obj.prixTotal
                 totalEnc += obj.encombrementTotal
-                sb.append(String.format("  %-35s  %-8d  %-10d d  %.1f\n", obj.nom, obj.quantite, obj.prixTotal, obj.encombrementTotal))
+                val prixStr = "${obj.prixTotal} d."
+                sb.append(String.format("  %-35s  %-8d  %-12s  %.1f\n", obj.nom, obj.quantite, prixStr, obj.encombrementTotal))
             }
             sb.append("  " + "-".repeat(75) + "\n")
-            sb.append(String.format("Fortune restante : %d d\n", v.fortune))
-            sb.append(String.format("Total dépensé / encombrement : %d d / %.1f\n", totalPrix, totalEnc))
+            sb.append(String.format("Fortune : %d d. (Total dépensé : %d d.)\n", v.fortune, totalPrix))
+            val encPorte = "%.1f".format(totalEnc).replace('.', ',')
+            val encMax = "%.1f".format(caracs.encombrement).replace('.', ',')
+            sb.append(String.format("Encombrement : %s / %s\n", encPorte, encMax))
         }
 
         // 6. ARCHÉTYPE

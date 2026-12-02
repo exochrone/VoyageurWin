@@ -88,7 +88,7 @@ fun ArchetypeContent(
         // --- Colonne gauche (Niveaux) ---
         Column(
             modifier = Modifier
-                .width(120.dp)
+                .width(140.dp)
                 .fillMaxHeight()
                 .verticalScroll(rememberScrollState())
                 .padding(top = 8.dp, start = 8.dp)
@@ -100,7 +100,7 @@ fun ArchetypeContent(
                 Text(
                     text       = stringResource(Res.string.archetype_niveau),
                     fontFamily = FontFamily.Serif,
-                    fontSize   = 10.sp,
+                    fontSize   = 13.sp,
                     fontWeight = FontWeight.Bold,
                     maxLines   = 1,
                     softWrap   = false,
@@ -109,12 +109,11 @@ fun ArchetypeContent(
                 Text(
                     text       = "Nombre",
                     fontFamily = FontFamily.Serif,
-                    fontSize   = 10.sp,
+                    fontSize   = 13.sp,
                     fontWeight = FontWeight.Bold,
                     maxLines   = 1,
                     softWrap   = false,
-                    color      = if (uiState.estComplet) VoyageurColors.NomCaracteristique.copy(alpha = 0.3f) else VoyageurColors.NomCaracteristique,
-                    modifier   = Modifier.padding(end = 8.dp)
+                    color      = if (uiState.estComplet) VoyageurColors.NomCaracteristique.copy(alpha = 0.3f) else VoyageurColors.NomCaracteristique
                 )
             }
             HorizontalDivider(color = VoyageurColors.NomCaracteristique.copy(alpha = 0.3f))

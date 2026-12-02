@@ -7,6 +7,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -47,7 +48,7 @@ fun SauvegardeScreen(
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(64.dp),
+                    .height(72.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color.Black
                 ),
@@ -57,7 +58,9 @@ fun SauvegardeScreen(
                     text = stringResource(Res.string.sauvegarde_bouton_json),
                     fontFamily = FontFamily.SansSerif,
                     fontSize = 18.sp,
-                    color = Color.White
+                    color = Color.White,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
 
@@ -69,7 +72,7 @@ fun SauvegardeScreen(
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(64.dp),
+                    .height(72.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color.Black
                 ),
@@ -79,7 +82,9 @@ fun SauvegardeScreen(
                     text = stringResource(Res.string.sauvegarde_bouton_pdf),
                     fontFamily = FontFamily.SansSerif,
                     fontSize = 18.sp,
-                    color = Color.White
+                    color = Color.White,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
 
@@ -92,7 +97,7 @@ fun SauvegardeScreen(
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(64.dp),
+                    .height(72.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color.Black
                 ),
@@ -102,7 +107,9 @@ fun SauvegardeScreen(
                     text = stringResource(Res.string.sauvegarde_bouton_txt),
                     fontFamily = FontFamily.SansSerif,
                     fontSize = 18.sp,
-                    color = Color.White
+                    color = Color.White,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
                 )
             }
 

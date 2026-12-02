@@ -4,8 +4,10 @@ import androidx.compose.animation.*
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.*
@@ -390,9 +392,16 @@ private fun MenuLateralItem(
         modifier = modifier
             .fillMaxWidth()
             .height(48.dp)
-            .padding(start = 12.dp, end = 4.dp)
-            .background(backgroundColor, RoundedCornerShape(24.dp))
-            .clickable(enabled = enabled, onClick = onClick),
+            .padding(start = 4.dp, end = 4.dp)
+            .clip(RoundedCornerShape(24.dp))
+            .background(backgroundColor)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                enabled = enabled,
+                onClick = onClick
+            )
+            .padding(start = 8.dp),
         contentAlignment = Alignment.CenterStart
     ) {
         Text(

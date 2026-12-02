@@ -17,8 +17,8 @@ La fiche du voyageur est composée de 5 feuilles : *Caractéristiques*, *Compét
 - Nommer le voyageur en cliquant sur le titre *Voyageur* en haut de l'écran.
 - Cliquer sur vrai-rêvant ou haut-rêvant pour choisir le type de voyageur.
 - Idem pour son sexe.
--  l'heure de naissancfe pour la changer.
-- Cliquer sur Âge pour l'indiquer.
+- Utiliser la molette de la souris en pointant l'heure de naissance pour la modifier.
+- Cliquer l'Âge pour l'indiquer.
 - Taille et Poids sont proposés en fonction de la caractéristique TAILLE. On peut les faire varier via un clic.
 - Cliquer sur Cheveux / Yeux pour indiquer leur couleurs, et sur Signes particulier pour les indiquer.
 
@@ -71,10 +71,7 @@ L'écran des sorts est disponible pour les hauts-rêvants disposant de niveaux e
 
 ---
 
-Codé avec de l'IA générative.
-
-[Offrez-moi un café](https://ko-fi.com/rddvoyageur) ☕
-
+https://rddvoyageur.itch.io/voyageur
 Contact : voyageur@3d6.fr
 
 
