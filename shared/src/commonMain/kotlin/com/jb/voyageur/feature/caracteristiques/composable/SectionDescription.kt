@@ -3,6 +3,7 @@ package com.jb.voyageur.feature.caracteristiques.composable
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
@@ -12,9 +13,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
@@ -248,22 +255,45 @@ fun SectionDescription(
             ChampDescription.YEUX -> stringResource(Res.string.description_couleur_yeux)
             else -> stringResource(getLabelRes(champ))
         }
+        val valider = {
+            val text = tempValeur.text
+            when (champ) {
+                ChampDescription.TAILLE_CM -> text.toIntOrNull()?.let { onTailleCmSaisie(it) }
+                ChampDescription.POIDS_KG -> text.toIntOrNull()?.let { onPoidsSaisi(it) }
+                else -> onDescriptionChange(champ, text)
+            }
+            editChamp = null
+        }
         VoyageurAlertDialog(
             onDismissRequest = { editChamp = null },
             title = { Text(stringResource(Res.string.dialog_edit_title, dialogTitle)) },
             text = {
-                OutlinedTextField(value = tempValeur, onValueChange = { tempValeur = it }, keyboardOptions = if (isNumeric) KeyboardOptions(keyboardType = KeyboardType.Number) else KeyboardOptions(capitalization = KeyboardCapitalization.Sentences), modifier = Modifier.fillMaxWidth().focusRequester(focusRequester), colors = voyageurTextFieldColors())
+                OutlinedTextField(
+                    value = tempValeur,
+                    onValueChange = { nouvelleValeur ->
+                        if (!isNumeric || nouvelleValeur.text.all { it.isDigit() }) {
+                            tempValeur = nouvelleValeur
+                        }
+                    },
+                    singleLine = true,
+                    keyboardOptions = if (isNumeric) KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done) else KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { valider() }),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusRequester(focusRequester)
+                        .onPreviewKeyEvent { event ->
+                            if (event.type == KeyEventType.KeyDown && (event.key == Key.Enter || event.key == Key.NumPadEnter)) {
+                                valider()
+                                true
+                            } else {
+                                false
+                            }
+                        },
+                    colors = voyageurTextFieldColors()
+                )
             },
             confirmButton = {
-                VoyageurTextButton(onClick = {
-                    val text = tempValeur.text
-                    when (champ) {
-                        ChampDescription.TAILLE_CM -> text.toIntOrNull()?.let { onTailleCmSaisie(it) }
-                        ChampDescription.POIDS_KG -> text.toIntOrNull()?.let { onPoidsSaisi(it) }
-                        else -> onDescriptionChange(champ, text)
-                    }
-                    editChamp = null
-                }) { Text(stringResource(Res.string.valider)) }
+                VoyageurTextButton(onClick = valider) { Text(stringResource(Res.string.valider)) }
             },
             dismissButton = { VoyageurTextButton(onClick = { editChamp = null }) { Text(stringResource(Res.string.annuler)) } }
         )

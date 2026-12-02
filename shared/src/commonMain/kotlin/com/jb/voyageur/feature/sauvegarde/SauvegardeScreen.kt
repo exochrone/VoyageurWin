@@ -28,9 +28,8 @@ fun SauvegardeScreen(
         viewModel.getSerializedVoyageur()?.encodeToByteArray()
     }
 
-    val pdfSaver = rememberFileSaver(mimeType = "application/pdf") {
-        // This will need actual data later
-        null 
+    val txtSaver = rememberFileSaver(mimeType = "text/plain") {
+        viewModel.getExportTxt()?.encodeToByteArray()
     }
 
     ParcheminBackground(modifier = Modifier.fillMaxSize(), scrollable = false) {
@@ -66,7 +65,6 @@ fun SauvegardeScreen(
 
             Button(
                 onClick = { 
-                    // pdfSaver("fiche.pdf") 
                     viewModel.onExportPdf()
                 },
                 modifier = Modifier
@@ -79,6 +77,29 @@ fun SauvegardeScreen(
             ) {
                 Text(
                     text = stringResource(Res.string.sauvegarde_bouton_pdf),
+                    fontFamily = FontFamily.SansSerif,
+                    fontSize = 18.sp,
+                    color = Color.White
+                )
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            Button(
+                onClick = { 
+                    val fileName = if (voyageurNom.isBlank()) "voyageur.txt" else "$voyageurNom.txt"
+                    txtSaver(fileName)
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(64.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color.Black
+                ),
+                shape = MaterialTheme.shapes.small
+            ) {
+                Text(
+                    text = stringResource(Res.string.sauvegarde_bouton_txt),
                     fontFamily = FontFamily.SansSerif,
                     fontSize = 18.sp,
                     color = Color.White

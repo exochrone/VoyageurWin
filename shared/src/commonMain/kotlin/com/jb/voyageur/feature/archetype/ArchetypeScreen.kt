@@ -68,7 +68,7 @@ fun ArchetypeScreen(
             text = { Text(message, fontFamily = FontFamily.Serif) },
             confirmButton = {
                 VoyageurTextButton(onClick = viewModel::dismissError) {
-                    Text(stringResource(Res.string.ok))
+                    Text(stringResource(Res.string.valider))
                 }
             }
         )

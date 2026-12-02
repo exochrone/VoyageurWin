@@ -80,6 +80,8 @@ class JvmExportVoyageurPdfUseCase(
             form.setField("40", caracs.tir.toString())
             form.setField("41", caracs.lancer.toString())
             form.setField("42", caracs.derobee.toString())
+            form.setField("43", caracs.pointsDeVie.toString())
+            form.setField("44", caracs.endurance.toString())
 
             form.setField("145", caracs.sust.toString())
             form.setField("146", caracs.sc.toString())

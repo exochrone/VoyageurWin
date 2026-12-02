@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.jb.voyageur.core.domain.repository.VoyageurRepository
 import com.jb.voyageur.core.domain.usecase.ChampDescription
 import com.jb.voyageur.core.domain.usecase.ExportVoyageurPdfUseCase
+import com.jb.voyageur.core.domain.usecase.ExportVoyageurTxtUseCase
 import com.jb.voyageur.core.domain.usecase.ModifierDescriptionUseCase
 import com.jb.voyageur.core.domain.usecase.SerializerVoyageurUseCase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -17,7 +18,8 @@ class MainViewModel(
     private val voyageurRepository: VoyageurRepository,
     private val modifierDescriptionUseCase: ModifierDescriptionUseCase,
     private val serializerVoyageurUseCase: SerializerVoyageurUseCase,
-    private val exportVoyageurPdfUseCase: ExportVoyageurPdfUseCase
+    private val exportVoyageurPdfUseCase: ExportVoyageurPdfUseCase,
+    private val exportVoyageurTxtUseCase: ExportVoyageurTxtUseCase
 ) : ViewModel() {
 
     private val _voyageurIdFlow = MutableStateFlow(voyageurId)
@@ -95,6 +97,10 @@ class MainViewModel(
     suspend fun getSerializedVoyageur(): String? {
         val voyageur = voyageurRepository.charger(voyageurId) ?: return null
         return serializerVoyageurUseCase(voyageur)
+    }
+
+    suspend fun getExportTxt(): String? {
+        return exportVoyageurTxtUseCase(voyageurId)
     }
 }
 

@@ -44,6 +44,7 @@ val useCaseModule = module {
     factory { RembourserObjetUseCase(get()) }
     factory { SerializerVoyageurUseCase() }
     factory { ImportVoyageurUseCase(get()) }
+    factory { ExportVoyageurTxtUseCase(get()) }
 }
 
 val helperModule = module {
@@ -82,7 +83,7 @@ val viewModelModule = module {
     }
     viewModel { (voyageurId: Long) ->
         MainViewModel(
-            voyageurId, get(), get(), get(), get()
+            voyageurId, get(), get(), get(), get(), get()
         )
     }
 }

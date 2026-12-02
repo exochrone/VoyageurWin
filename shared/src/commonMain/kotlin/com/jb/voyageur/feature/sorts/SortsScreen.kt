@@ -75,7 +75,7 @@ fun SortsScreen(
             text = { Text(stringResource(msg)) },
             confirmButton = {
                 VoyageurTextButton(onClick = viewModel::effacerErreur) {
-                    Text(stringResource(Res.string.ok))
+                    Text(stringResource(Res.string.valider))
                 }
             }
         )
@@ -347,7 +347,7 @@ fun AchatSortDialog(
             } else if (accessible) {
                 VoyageurTextButton(onClick = { onAcheter(coutTotal) }) { Text(stringResource(Res.string.sorts_acheter)) }
             } else {
-                VoyageurTextButton(onClick = onDismiss) { Text(stringResource(Res.string.ok)) }
+                VoyageurTextButton(onClick = onDismiss) { Text(stringResource(Res.string.valider)) }
             }
         },
         dismissButton = {

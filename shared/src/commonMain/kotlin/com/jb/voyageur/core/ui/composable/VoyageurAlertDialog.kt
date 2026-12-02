@@ -67,20 +67,20 @@ fun VoyageurTextButton(
 fun voyageurTextFieldColors() = OutlinedTextFieldDefaults.colors(
     focusedTextColor = Color.Black,
     unfocusedTextColor = Color.Black,
-    focusedBorderColor = Color.White,
-    unfocusedBorderColor = Color.White,
-    cursorColor = Color.Black,
-    focusedLabelColor = Color.White,
-    unfocusedLabelColor = Color.White
+    focusedBorderColor = VoyageurColors.DialogText,
+    unfocusedBorderColor = VoyageurColors.DialogText,
+    cursorColor = VoyageurColors.DialogText,
+    focusedLabelColor = VoyageurColors.DialogText,
+    unfocusedLabelColor = VoyageurColors.DialogText
 )
 
 @Composable
 fun voyageurSimpleTextFieldColors() = TextFieldDefaults.colors(
     focusedTextColor = Color.Black,
     unfocusedTextColor = Color.Black,
-    focusedIndicatorColor = Color.White,
-    unfocusedIndicatorColor = Color.White,
-    cursorColor = Color.Black,
+    focusedIndicatorColor = VoyageurColors.DialogText,
+    unfocusedIndicatorColor = VoyageurColors.DialogText,
+    cursorColor = VoyageurColors.DialogText,
     focusedContainerColor = Color.Transparent,
     unfocusedContainerColor = Color.Transparent
 )

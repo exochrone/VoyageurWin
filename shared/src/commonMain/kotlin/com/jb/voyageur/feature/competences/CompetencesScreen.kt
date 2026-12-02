@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
@@ -16,11 +17,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
@@ -177,7 +184,7 @@ fun CompetencesScreen(
             text = { Text(stringResource(Res.string.competences_creer_impossible_msg)) },
             confirmButton = {
                 VoyageurTextButton(onClick = viewModel::effacerAlerteArchetype) {
-                    Text(stringResource(Res.string.ok))
+                    Text(stringResource(Res.string.valider))
                 }
             }
         )
@@ -186,6 +193,12 @@ fun CompetencesScreen(
     showAddCustomDialog?.let { (famille, index) ->
         val focusRequester = remember { FocusRequester() }
         var nameValue by remember { mutableStateOf(TextFieldValue("")) }
+        val valider = {
+            if (nameValue.text.isNotBlank()) {
+                viewModel.ajouterCompetenceCustom(famille, index, nameValue.text)
+                showAddCustomDialog = null
+            }
+        }
         VoyageurAlertDialog(
             onDismissRequest = { showAddCustomDialog = null },
             title = { Text(stringResource(Res.string.competences_custom_nouvelle)) },
@@ -193,21 +206,27 @@ fun CompetencesScreen(
                 OutlinedTextField(
                     value = nameValue,
                     onValueChange = { nameValue = it },
-                    label = { Text(stringResource(Res.string.competences_custom_nom), color = Color.White) },
+                    label = { Text(stringResource(Res.string.competences_custom_nom)) },
                     singleLine = true,
                     colors = voyageurTextFieldColors(),
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                    modifier = Modifier.fillMaxWidth().focusRequester(focusRequester)
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { valider() }),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusRequester(focusRequester)
+                        .onPreviewKeyEvent { event ->
+                            if (event.type == KeyEventType.KeyDown && (event.key == Key.Enter || event.key == Key.NumPadEnter)) {
+                                valider()
+                                true
+                            } else {
+                                false
+                            }
+                        }
                 )
             },
             confirmButton = {
                 VoyageurTextButton(
-                    onClick = {
-                        if (nameValue.text.isNotBlank()) {
-                            viewModel.ajouterCompetenceCustom(famille, index, nameValue.text)
-                            showAddCustomDialog = null
-                        }
-                    },
+                    onClick = valider,
                     enabled = nameValue.text.isNotBlank()
                 ) { Text(stringResource(Res.string.valider)) }
             },
@@ -226,6 +245,12 @@ fun CompetencesScreen(
             val text = item.competence.nom
             mutableStateOf(TextFieldValue(text = text, selection = TextRange(0, text.length))) 
         }
+        val valider = {
+            if (nameValue.text.isNotBlank() && nameValue.text != item.competence.nom) {
+                item.customKey?.let { viewModel.renommerCompetenceCustom(it, nameValue.text) }
+                showManageCustomDialog = null
+            }
+        }
         VoyageurAlertDialog(
             onDismissRequest = { showManageCustomDialog = null },
             title = { Text(stringResource(Res.string.competences_custom_gerer)) },
@@ -234,11 +259,22 @@ fun CompetencesScreen(
                     OutlinedTextField(
                         value = nameValue,
                         onValueChange = { nameValue = it },
-                        label = { Text(stringResource(Res.string.competences_custom_renommer), color = Color.White) },
+                        label = { Text(stringResource(Res.string.competences_custom_renommer)) },
                         singleLine = true,
                         colors = voyageurTextFieldColors(),
-                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                        modifier = Modifier.fillMaxWidth().focusRequester(focusRequester)
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { valider() }),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .focusRequester(focusRequester)
+                            .onPreviewKeyEvent { event ->
+                                if (event.type == KeyEventType.KeyDown && (event.key == Key.Enter || event.key == Key.NumPadEnter)) {
+                                    valider()
+                                    true
+                                } else {
+                                    false
+                                }
+                            }
                     )
                 }
             },
@@ -258,12 +294,7 @@ fun CompetencesScreen(
                     }
                     
                     VoyageurTextButton(
-                        onClick = {
-                            if (nameValue.text.isNotBlank() && nameValue.text != item.competence.nom) {
-                                item.customKey?.let { viewModel.renommerCompetenceCustom(it, nameValue.text) }
-                                showManageCustomDialog = null
-                            }
-                        },
+                        onClick = valider,
                         enabled = nameValue.text.isNotBlank()
                     ) { Text(stringResource(Res.string.valider)) }
                 }
@@ -284,7 +315,7 @@ fun CompetencesScreen(
             text = { Text(msg) },
             confirmButton = {
                 VoyageurTextButton(onClick = viewModel::effacerMessageDraconic) {
-                    Text(stringResource(Res.string.ok))
+                    Text(stringResource(Res.string.valider))
                 }
             }
         )

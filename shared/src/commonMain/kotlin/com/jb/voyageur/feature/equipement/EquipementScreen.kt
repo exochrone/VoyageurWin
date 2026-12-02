@@ -71,7 +71,7 @@ fun EquipementScreen(
             text = { Text(stringResource(msgRes)) },
             confirmButton = {
                 VoyageurTextButton(onClick = viewModel::effacerErreur) {
-                    Text(stringResource(Res.string.ok))
+                    Text(stringResource(Res.string.valider))
                 }
             }
         )

@@ -2,8 +2,10 @@ package com.jb.voyageur.ui.desktop
 
 import androidx.compose.animation.*
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.*
@@ -19,7 +21,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -65,14 +74,17 @@ fun DesktopMainScreen(
     val isSpellMenuEnabled by viewModel.isSpellMenuEnabled.collectAsStateWithLifecycle()
     val pdfExportState by viewModel.pdfExportState.collectAsStateWithLifecycle()
 
+    var pdfEnAttente by remember { mutableStateOf<ByteArray?>(null) }
     val pdfSaver = com.jb.voyageur.core.ui.util.rememberFileSaver(mimeType = "application/pdf") {
-        (viewModel.pdfExportState.value as? PdfExportState.Success)?.data
+        pdfEnAttente
     }
 
     LaunchedEffect(pdfExportState) {
         val state = pdfExportState
         if (state is PdfExportState.Success) {
+            pdfEnAttente = state.data
             pdfSaver(state.fileName)
+            viewModel.onPdfExportConsumed()
         }
     }
 
@@ -83,13 +95,13 @@ fun DesktopMainScreen(
             text = { Text((pdfExportState as PdfExportState.Error).message) },
             confirmButton = {
                 VoyageurTextButton(onClick = viewModel::onPdfExportConsumed) {
-                    Text(stringResource(Res.string.ok))
+                    Text(stringResource(Res.string.valider))
                 }
             }
         )
     }
 
-    val drawerWidth = 175.dp
+    val drawerWidth = 184.dp
     var hoveredItem by remember { mutableStateOf<String?>(null) }
     var showRenameDialog by remember { mutableStateOf(false) }
     var showRetourConfirmation by remember { mutableStateOf(false) }
@@ -124,18 +136,11 @@ fun DesktopMainScreen(
                     val isSelected = currentDestination?.hierarchy?.any { it.route == item.route } == true
                     val isHovered = hoveredItem == item.route && isEnabled
                     
-                    NavigationDrawerItem(
-                        label = { 
-                            Text(
-                                text = stringResource(item.labelRes), 
-                                fontFamily = FontFamily.Serif, 
-                                fontSize = 18.sp,
-                                fontWeight = if (isSelected || isHovered) FontWeight.Bold else FontWeight.Normal,
-                                color = if (isSelected) Color(0xFF800000) else if (!isEnabled) Color.Gray else Color.Black,
-                                modifier = Modifier.offset(x = (-8).dp)
-                            ) 
-                        },
+                    MenuLateralItem(
+                        label = stringResource(item.labelRes),
                         selected = isSelected,
+                        enabled = isEnabled,
+                        hovered = isHovered,
                         onClick = {
                             if (isEnabled && !isSelected) {
                                 navController.navigate(item.route) {
@@ -145,10 +150,6 @@ fun DesktopMainScreen(
                                 }
                             }
                         },
-                        colors = NavigationDrawerItemDefaults.colors(
-                            selectedContainerColor = Color.Transparent,
-                            unselectedContainerColor = Color.Transparent
-                        ),
                         modifier = Modifier
                             .padding(vertical = 4.dp)
                             .onDesktopHover(
@@ -163,18 +164,11 @@ fun DesktopMainScreen(
                 // Sauvegarde
                 val isSauvegardeSelected = currentRoute == NavItem.Sauvegarde.route
                 val isSauvegardeHovered = hoveredItem == NavItem.Sauvegarde.route
-                NavigationDrawerItem(
-                    label = { 
-                        Text(
-                            text = stringResource(NavItem.Sauvegarde.labelRes), 
-                            fontFamily = FontFamily.Serif, 
-                            fontSize = 18.sp,
-                            fontWeight = if (isSauvegardeSelected || isSauvegardeHovered) FontWeight.Bold else FontWeight.Normal,
-                            color = if (isSauvegardeSelected) Color(0xFF800000) else Color.Black,
-                            modifier = Modifier.offset(x = (-8).dp)
-                        ) 
-                    },
+                MenuLateralItem(
+                    label = stringResource(NavItem.Sauvegarde.labelRes),
                     selected = isSauvegardeSelected,
+                    enabled = true,
+                    hovered = isSauvegardeHovered,
                     onClick = {
                         if (!isSauvegardeSelected) {
                             navController.navigate(NavItem.Sauvegarde.route) {
@@ -184,11 +178,8 @@ fun DesktopMainScreen(
                             }
                         }
                     },
-                    colors = NavigationDrawerItemDefaults.colors(
-                        selectedContainerColor = Color.Transparent,
-                        unselectedContainerColor = Color.Transparent
-                    ),
-                    modifier = Modifier.padding(vertical = 4.dp)
+                    modifier = Modifier
+                        .padding(vertical = 4.dp)
                         .onDesktopHover(onEnter = { hoveredItem = NavItem.Sauvegarde.route }, onExit = { hoveredItem = null })
                 )
 
@@ -197,18 +188,11 @@ fun DesktopMainScreen(
                 // Aide
                 val isAideSelected = currentRoute == NavItem.Aide.route
                 val isAideHovered = hoveredItem == NavItem.Aide.route
-                NavigationDrawerItem(
-                    label = { 
-                        Text(
-                            text = stringResource(NavItem.Aide.labelRes), 
-                            fontFamily = FontFamily.Serif, 
-                            fontSize = 18.sp,
-                            fontWeight = if (isAideSelected || isAideHovered) FontWeight.Bold else FontWeight.Normal,
-                            color = if (isAideSelected) Color(0xFF800000) else Color.Black,
-                            modifier = Modifier.offset(x = (-8).dp)
-                        ) 
-                    },
+                MenuLateralItem(
+                    label = stringResource(NavItem.Aide.labelRes),
                     selected = isAideSelected,
+                    enabled = true,
+                    hovered = isAideHovered,
                     onClick = {
                         if (!isAideSelected) {
                             navController.navigate(NavItem.Aide.route) {
@@ -218,32 +202,19 @@ fun DesktopMainScreen(
                             }
                         }
                     },
-                    colors = NavigationDrawerItemDefaults.colors(
-                        selectedContainerColor = Color.Transparent,
-                        unselectedContainerColor = Color.Transparent
-                    ),
-                    modifier = Modifier.padding(vertical = 4.dp)
+                    modifier = Modifier
+                        .padding(vertical = 4.dp)
                         .onDesktopHover(onEnter = { hoveredItem = NavItem.Aide.route }, onExit = { hoveredItem = null })
                 )
 
-                NavigationDrawerItem(
-                    label = { 
-                        Text(
-                            text = stringResource(Res.string.menu_retour), 
-                            fontFamily = FontFamily.Serif, 
-                            fontSize = 18.sp,
-                            fontWeight = if (hoveredItem == "RETOUR") FontWeight.Bold else FontWeight.Normal,
-                            color = Color.Black,
-                            modifier = Modifier.offset(x = (-8).dp)
-                        ) 
-                    },
+                MenuLateralItem(
+                    label = stringResource(Res.string.menu_retour),
                     selected = false,
+                    enabled = true,
+                    hovered = hoveredItem == "RETOUR",
                     onClick = { showRetourConfirmation = true },
-                    colors = NavigationDrawerItemDefaults.colors(
-                        selectedContainerColor = Color.Transparent,
-                        unselectedContainerColor = Color.Transparent
-                    ),
-                    modifier = Modifier.padding(vertical = 4.dp)
+                    modifier = Modifier
+                        .padding(vertical = 4.dp)
                         .onDesktopHover(onEnter = { hoveredItem = "RETOUR" }, onExit = { hoveredItem = null })
                 )
             }
@@ -254,10 +225,8 @@ fun DesktopMainScreen(
             Scaffold(
                 containerColor = Color.Transparent,
                 topBar = {
-                    val isSpecialScreen = currentRoute == NavItem.Aide.route || 
-                                        currentRoute == NavItem.Sauvegarde.route
+                    val isSpecialScreen = currentRoute == NavItem.Aide.route
                     val titleText = if (currentRoute == NavItem.Aide.route) stringResource(Res.string.menu_aide)
-                                   else if (currentRoute == NavItem.Sauvegarde.route) stringResource(Res.string.menu_sauvegarde)
                                    else voyageurNom.ifBlank { stringResource(Res.string.app_name) }
 
                     CenterAlignedTopAppBar(
@@ -281,38 +250,53 @@ fun DesktopMainScreen(
                     startDestination = NavItem.Caracteristiques.route,
                     modifier = Modifier.padding(innerPadding)
                 ) {
+                    val navigateToEcran: (EcranCreation) -> Unit = { ecran ->
+                        val route = when (ecran) {
+                            EcranCreation.CARACTERISTIQUES -> NavItem.Caracteristiques.route
+                            EcranCreation.COMPETENCES -> NavItem.Competences.route
+                            EcranCreation.SORTS -> NavItem.Sorts.route
+                            EcranCreation.EQUIPEMENT -> NavItem.Equipement.route
+                            EcranCreation.ARCHETYPE -> NavItem.Archetype.route
+                        }
+                        navController.navigate(route) {
+                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    }
+
                     composable(NavItem.Caracteristiques.route) {
                         CaracteristiquesScreen(
                             voyageurId = voyageurId,
-                            onNaviguerVers = { ecran -> navController.navigate(ecran.toRoute()) },
+                            onNaviguerVers = navigateToEcran,
                             viewModel = koinViewModel(parameters = { parametersOf(voyageurId) })
                         )
                     }
                     composable(NavItem.Competences.route) {
                         CompetencesScreen(
                             voyageurId = voyageurId,
-                            onNaviguerVers = { ecran -> navController.navigate(ecran.toRoute()) },
+                            onNaviguerVers = navigateToEcran,
                             viewModel = koinViewModel(parameters = { parametersOf(voyageurId) })
                         )
                     }
                     composable(NavItem.Sorts.route) {
                         SortsScreen(
                             voyageurId = voyageurId,
-                            onNaviguerVers = { ecran -> navController.navigate(ecran.toRoute()) },
+                            onNaviguerVers = navigateToEcran,
                             viewModel = koinViewModel(parameters = { parametersOf(voyageurId) })
                         )
                     }
                     composable(NavItem.Equipement.route) {
                         EquipementScreen(
                             voyageurId = voyageurId,
-                            onNaviguerVers = { ecran -> navController.navigate(ecran.toRoute()) },
+                            onNaviguerVers = navigateToEcran,
                             viewModel = koinViewModel(parameters = { parametersOf(voyageurId) })
                         )
                     }
                     composable(NavItem.Archetype.route) {
                         ArchetypeScreen(
                             voyageurId = voyageurId,
-                            onNaviguerVers = { ecran -> navController.navigate(ecran.toRoute()) },
+                            onNaviguerVers = navigateToEcran,
                             viewModel = koinViewModel(parameters = { parametersOf(voyageurId) })
                         )
                     }
@@ -328,6 +312,10 @@ fun DesktopMainScreen(
         var tempName by remember {
             mutableStateOf(TextFieldValue(text = voyageurNom, selection = TextRange(0, voyageurNom.length)))
         }
+        val valider = {
+            viewModel.onRename(tempName.text)
+            showRenameDialog = false
+        }
         VoyageurAlertDialog(
             onDismissRequest = { showRenameDialog = false },
             title = { Text(stringResource(Res.string.description_nom_voyageur)) },
@@ -335,16 +323,22 @@ fun DesktopMainScreen(
                 OutlinedTextField(
                     value = tempName,
                     onValueChange = { tempName = it },
-                    modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth().focusRequester(focusRequester).onPreviewKeyEvent { event ->
+                        if (event.type == KeyEventType.KeyDown && (event.key == Key.Enter || event.key == Key.NumPadEnter)) {
+                            valider()
+                            true
+                        } else {
+                            false
+                        }
+                    },
                     colors = voyageurTextFieldColors(),
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences)
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { valider() })
                 )
             },
             confirmButton = {
-                VoyageurTextButton(onClick = {
-                    viewModel.onRename(tempName.text)
-                    showRenameDialog = false
-                }) { Text(stringResource(Res.string.valider)) }
+                VoyageurTextButton(onClick = valider) { Text(stringResource(Res.string.valider)) }
             },
             dismissButton = {
                 VoyageurTextButton(onClick = { showRenameDialog = false }) { Text(stringResource(Res.string.annuler)) }
@@ -373,6 +367,42 @@ fun DesktopMainScreen(
                     Text(stringResource(Res.string.annuler))
                 }
             }
+        )
+    }
+}
+
+@Composable
+private fun MenuLateralItem(
+    label: String,
+    selected: Boolean,
+    enabled: Boolean,
+    hovered: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val backgroundColor = if (hovered) Color.Black.copy(alpha = 0.06f) else Color.Transparent
+    val textColor = when {
+        selected -> Color(0xFF800000)
+        !enabled -> Color.Gray
+        else -> Color.Black
+    }
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(48.dp)
+            .padding(start = 12.dp, end = 4.dp)
+            .background(backgroundColor, RoundedCornerShape(24.dp))
+            .clickable(enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.CenterStart
+    ) {
+        Text(
+            text = label,
+            fontFamily = FontFamily.Serif,
+            fontSize = 18.sp,
+            fontWeight = if (selected || hovered) FontWeight.Bold else FontWeight.Normal,
+            color = textColor,
+            maxLines = 1,
+            softWrap = false
         )
     }
 }
