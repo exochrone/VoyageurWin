@@ -1,0 +1,94 @@
+package com.jb.voyageur.feature.sauvegarde
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.jb.voyageur.core.ui.composable.ParcheminBackground
+import com.jb.voyageur.core.ui.util.rememberFileSaver
+import com.jb.voyageur.feature.main.MainViewModel
+import com.jb.voyageur.feature.main.PdfExportState
+import org.jetbrains.compose.resources.stringResource
+import voyageur.shared.generated.resources.*
+
+@Composable
+fun SauvegardeScreen(
+    viewModel: MainViewModel
+) {
+    val voyageurNom by viewModel.voyageurNom.collectAsStateWithLifecycle()
+    val pdfExportState by viewModel.pdfExportState.collectAsStateWithLifecycle()
+
+    val jsonSaver = rememberFileSaver(mimeType = "application/octet-stream") {
+        viewModel.getSerializedVoyageur()?.encodeToByteArray()
+    }
+
+    val pdfSaver = rememberFileSaver(mimeType = "application/pdf") {
+        // This will need actual data later
+        null 
+    }
+
+    ParcheminBackground(modifier = Modifier.fillMaxSize(), scrollable = false) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(horizontal = 48.dp, vertical = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Button(
+                onClick = { 
+                    val fileName = if (voyageurNom.isBlank()) "voyageur.rdd" else "$voyageurNom.rdd"
+                    jsonSaver(fileName)
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(64.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color.Black
+                ),
+                shape = MaterialTheme.shapes.small
+            ) {
+                Text(
+                    text = stringResource(Res.string.sauvegarde_bouton_json),
+                    fontFamily = FontFamily.SansSerif,
+                    fontSize = 18.sp,
+                    color = Color.White
+                )
+            }
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            Button(
+                onClick = { 
+                    // pdfSaver("fiche.pdf") 
+                    viewModel.onExportPdf()
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(64.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color.Black
+                ),
+                shape = MaterialTheme.shapes.small
+            ) {
+                Text(
+                    text = stringResource(Res.string.sauvegarde_bouton_pdf),
+                    fontFamily = FontFamily.SansSerif,
+                    fontSize = 18.sp,
+                    color = Color.White
+                )
+            }
+
+            if (pdfExportState is PdfExportState.Loading) {
+                Spacer(modifier = Modifier.height(24.dp))
+                CircularProgressIndicator(color = Color.Black)
+            }
+        }
+    }
+}

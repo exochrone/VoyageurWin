@@ -1,0 +1,226 @@
+<resources>
+    <string name="app_name">Voyageur</string>
+    <string name="accueil_sous_titre">Création de personnages pour Rêve de Dragon</string>
+    <string name="accueil_nom_personnage">Nom du personnage</string>
+    <string name="accueil_creer_voyageur">Créer un voyageur</string>
+    <string name="accueil_ouvrir_fiche">Ouvrir une fiche</string>
+    <string name="vrai_revant">Vrai-rêvant</string>
+    <string name="haut_revant">Haut-rêvant</string>
+    <string name="homme">Homme</string>
+    <string name="femme">Femme</string>
+    <string name="ok">OK</string>
+    <string name="annuler">Annuler</string>
+    <string name="confirmer">Confirmer</string>
+    <string name="section_description">Description</string>
+    <string name="description_nom">Nom</string>
+    <string name="description_age">Âge</string>
+    <string name="description_taille">Taille</string>
+    <string name="description_poids">Poids</string>
+    <string name="description_cheveux">Cheveux</string>
+    <string name="description_yeux">Yeux</string>
+    <string name="description_signes_particuliers">Signes particuliers</string>
+    <string name="lateralite">Latéralité</string>
+    <string name="droitier">Droitier</string>
+    <string name="gaucher">Gaucher</string>
+    <string name="saisie_manuelle_titre">Saisie manuelle</string>
+    <string name="vrai_revant_confirmation_titre">Devenir vrai-rêvant ?</string>
+    <string name="vrai_revant_confirmation_message">Si %1$s devient vrai-rêvant, les points dépensés en Draconic et en sorts vont être remboursés et ces éléments seront masqués.\nConfirmer ?</string>
+    <string name="le_voyageur">le voyageur</string>
+    <string name="la_voyageuse">la voyageuse</string>
+    <string name="oui">Oui</string>
+    <string name="non">Non</string>
+    <string name="points_restants">Points restants : %1$d / 160</string>
+    <string name="heure_naissance">Heure de naissance</string>
+
+    <!-- Libellés Caractéristiques -->
+    <string name="carac_taille">TAILLE</string>
+    <string name="carac_apparence">APPARENCE</string>
+    <string name="carac_constitution">CONSTITUTION</string>
+    <string name="carac_force">FORCE</string>
+    <string name="carac_agilite">AGILITÉ</string>
+    <string name="carac_dexterite">DEXTÉRITÉ</string>
+    <string name="carac_vue">VUE</string>
+    <string name="carac_ouie">OUÏE</string>
+    <string name="carac_odogout">ODO-GOÛT</string>
+    <string name="carac_volonte">VOLONTÉ</string>
+    <string name="carac_intellect">INTELLECT</string>
+    <string name="carac_empathie">EMPATHIE</string>
+    <string name="carac_reve">RÊVE</string>
+    <string name="carac_chance">CHANCE</string>
+    <string name="derivee_melee">Mêlée</string>
+    <string name="derivee_tir">Tir</string>
+    <string name="derivee_lancer">Lancer</string>
+    <string name="derivee_derobee">Dérobée</string>
+    <string name="seuil_vie">Vie</string>
+    <string name="seuil_endurance">End</string>
+    <string name="seuil_sc">SC</string>
+    <string name="seuil_sust">Sust.</string>
+    <string name="seuil_bonus_dom">+Dom</string>
+    <string name="seuil_encombrement">Enc.</string>
+    <string name="seuil_fatigue">Fatigue</string>
+
+    <string name="beaute_confirmation_titre">Réduction de Beauté</string>
+    <string name="beaute_confirmation_texte">Réduire la Beauté sous 10 détruira définitivement %1$d points. Voulez-vous continuer ?</string>
+    <string name="aide_invitation">Tapez sur le nom d\'une caractéristique pour afficher l\'aide.</string>
+
+    <!-- Aide Caractéristiques -->
+    <string name="aide_taille_titre">TAILLE</string>
+    <string name="aide_taille_desc">Texte aide caractéristique TAILLE</string>
+    <string name="aide_constitution_titre">CONSTITUTION</string>
+    <string name="aide_constitution_desc">Texte aide caractéristique CONSTITUTION</string>
+    <string name="aide_force_titre">FORCE</string>
+    <string name="aide_force_desc">Texte aide caractéristique FORCE</string>
+    <string name="aide_apparence_titre">APPARENCE</string>
+    <string name="aide_apparence_desc">Texte aide caractéristique APPARENCE</string>
+    <string name="aide_agilite_titre">AGILITÉ</string>
+    <string name="aide_agilite_desc">Texte aide caractéristique AGILITÉ</string>
+    <string name="aide_dexterite_titre">DEXTÉRITÉ</string>
+    <string name="aide_dexterite_desc">Texte aide caractéristique DEXTÉRITÉ</string>
+    <string name="aide_vue_titre">VUE</string>
+    <string name="aide_vue_desc">Texte aide caractéristique VUE</string>
+    <string name="aide_ouie_titre">OUÏE</string>
+    <string name="aide_ouie_desc">Texte aide caractéristique OUÏE</string>
+    <string name="aide_odogout_titre">ODO-GOÛT</string>
+    <string name="aide_odogout_desc">Texte aide caractéristique ODO-GOÛT</string>
+    <string name="aide_volonte_titre">VOLONTÉ</string>
+    <string name="aide_volonte_desc">Texte aide caractéristique VOLONTÉ</string>
+    <string name="aide_intellect_titre">INTELLECT</string>
+    <string name="aide_intellect_desc">Texte aide caractéristique INTELLECT</string>
+    <string name="aide_empathie_titre">EMPATHIE</string>
+    <string name="aide_empathie_desc">Texte aide caractéristique EMPATHIE</string>
+    <string name="aide_reve_titre">RÊVE</string>
+    <string name="aide_reve_desc">Texte aide caractéristique RÊVE</string>
+    <string name="aide_chance_titre">CHANCE</string>
+    <string name="aide_chance_desc">Texte aide caractéristique CHANCE</string>
+    <string name="aide_beaute_titre">Beauté</string>
+    <string name="aide_beaute_desc">Texte aide caractéristique Beauté</string>
+    <string name="aide_melee_titre">Mêlée</string>
+    <string name="aide_melee_desc">Texte aide caractéristique Mêlée</string>
+    <string name="aide_tir_titre">Tir</string>
+    <string name="aide_tir_desc">Texte aide caractéristique Tir</string>
+    <string name="aide_lancer_titre">Lancer</string>
+    <string name="aide_lancer_desc">Texte aide caractéristique Lancer</string>
+    <string name="aide_derobee_titre">Dérobée</string>
+    <string name="aide_derobee_desc">Texte aide caractéristique Dérobée</string>
+    <string name="aide_vie_titre">Vie</string>
+    <string name="aide_vie_desc">Texte aide caractéristique Vie</string>
+    <string name="aide_endurance_titre">Endurance</string>
+    <string name="aide_endurance_desc">Texte aide caractéristique Endurance</string>
+    <string name="aide_sc_titre">Seuil Constitution (SC)</string>
+    <string name="aide_sc_desc">Texte aide caractéristique SC</string>
+    <string name="aide_sust_titre">Sustentation</string>
+    <string name="aide_sust_desc">Texte aide caractéristique Sustentation</string>
+    <string name="aide_bonus_dom_titre">Bonus Dommages</string>
+    <string name="aide_bonus_dom_desc">Texte aide caractéristique Bonus Dommages</string>
+    <string name="aide_encombrement_titre">Encombrement</string>
+    <string name="aide_encombrement_desc">Texte aide caractéristique Encombrement</string>
+    <string name="aide_fatigue_titre">Fatigue</string>
+    <string name="aide_fatigue_desc">La fatigue est un attribut secondaire déterminé par l\'Endurance. Elle est représentée par 6 valeurs dont la somme égale l\'Endurance.</string>
+    <string name="aide_generique_titre">Aide</string>
+    <string name="aide_generique_desc">Aucune aide disponible pour cet élément.</string>
+
+    <!-- Adjectifs Beauté -->
+    <string name="beaute_3">Hideux</string>
+    <string name="beaute_4">Repoussant</string>
+    <string name="beaute_5">Franchement très laid</string>
+    <string name="beaute_6">Laid</string>
+    <string name="beaute_7">Très désavantagé</string>
+    <string name="beaute_8">Désavantagé</string>
+    <string name="beaute_9">Pas terrible</string>
+    <string name="beaute_10">Commun</string>
+    <string name="beaute_11">Pas mal</string>
+    <string name="beaute_12">Avantagé</string>
+    <string name="beaute_13">Mignon</string>
+    <string name="beaute_14">Beau</string>
+    <string name="beaute_15">Très beau</string>
+    <string name="beaute_16">Éblouissant</string>
+
+    <string name="description_couleur_cheveux">Couleur des cheveux</string>
+    <string name="description_couleur_yeux">Couleur des yeux</string>
+    <string name="description_nom_voyageur">Nom du voyageur</string>
+    <string name="dialog_edit_title">%1$s</string>
+    <string name="valider">Valider</string>
+
+    <!-- Menu Navigation -->
+    <string name="menu_caracteristiques">Caractéristiques</string>
+    <string name="menu_competences">Compétences</string>
+    <string name="menu_sorts">Sorts</string>
+    <string name="menu_equipement">Équipement</string>
+    <string name="menu_archetype">Archétype</string>
+    <string name="archetype_niveau">Niveau</string>
+    <string name="archetype_nb">Nb</string>
+    <string name="menu_aide">Aide</string>
+    <string name="menu_sauvegarde">Sauvegarde</string>
+    <string name="menu_retour">Retour</string>
+    <string name="menu_options">Options</string>
+    <string name="retour_confirmation_titre">Quitter la fiche ?</string>
+    <string name="retour_confirmation_message">Les changements non enregistrés seront perdus.</string>
+    <string name="sauvegarde_bouton_json">Enregistrer la fiche</string>
+    <string name="sauvegarde_bouton_pdf">Exporter la fiche en PDF</string>
+
+    <!-- Familles de compétences -->
+    <string name="menu_competences_generales">Générales</string>
+    <string name="menu_competences_combat">Combat Mêlée</string>
+    <string name="menu_competences_tir">Tir &amp; Lancer</string>
+    <string name="menu_competences_particulieres">Particulières</string>
+    <string name="menu_competences_specialisees">Spécialisées</string>
+    <string name="menu_competences_connaissances">Connaissances</string>
+    <string name="menu_competences_draconic">Draconic</string>
+
+    <!-- Titres courts colonnes -->
+    <string name="col_generales">Générales</string>
+    <string name="col_particulieres">Particulières</string>
+    <string name="col_combat">Combat mêlée</string>
+    <string name="col_tir">Tir &amp; Lancer</string>
+    <string name="col_connaissances">Connaissances</string>
+    <string name="col_specialisees">Spécialisées</string>
+    <string name="col_draconic">Draconic</string>
+
+    <string name="xp_restants">Points restants : %1$d / 3000</string>
+    <string name="cout_pts">%1$d pts</string>
+    <string name="competence_bloquee">Plafonné par Survie en extérieur</string>
+    <string name="thanatos_cout_double">Coût × 2 (voie maudite)</string>
+
+    <!-- Aide Compétences -->
+    <string name="aide_competence_generique">Texte d\'aide générique pour les compétences.</string>
+    <string name="aide_bricolage">Le bricolage permet de réparer des objets usuels ou de fabriquer des mécanismes simples.</string>
+    <string name="aide_corps_a_corps">Maîtrise du combat sans armes, utilisant les poings, les pieds et les prises.</string>
+    <string name="aide_survie_exterieur">Capacité à trouver de la nourriture, de l\'eau et un abri en milieu sauvage tempéré.</string>
+    <string name="aide_oniros">La voie des songes, permettant de manipuler la réalité du rêve.</string>
+
+    <string name="sorts_connu_titre">Sorts connus</string>
+    <string name="sorts_points_sorts">Points de sorts : %1$d / 300</string>
+    <string name="sorts_points_restants">Points restants : %1$d / 3000</string>
+    <string name="sorts_deja_connu">Ce sort est déjà connu.</string>
+    <string name="sorts_achat_impossible_titre">Achat impossible</string>
+    <string name="sorts_achat_impossible_quota">Achat impossible : le quota de 300 points pour les sorts serait dépassé.</string>
+    <string name="sorts_inaccessible_niveau">Votre niveau en %1$s est trop bas pour acquérir ce sort (la différence entre votre niveau et celui du sort est supérieure à 5).</string>
+    <string name="sorts_cout">Coût : %1$d points</string>
+    <string name="sorts_supplement">Supplément : %1$d points</string>
+    <string name="sorts_total">Total : %1$d points</string>
+    <string name="sorts_rembourser">Rembourser</string>
+    <string name="sorts_acheter">Acheter</string>
+    <string name="sorts_voie_verrouillee">Un ou plusieurs sorts sont connus dans cette voie, le niveau n\'est plus modifiable.</string>
+
+    <string name="archetype_erreur_niveau_insuffisant">Le niveau d\'archétype sélectionné (%1$s) n\'est pas assez grand pour %2$s (%3$s).</string>
+    <string name="archetype_erreur_cloture_impossible">Impossible de terminer l’archétype : la compétence « %1$s » est à %2$s sur votre fiche et n’a pas reçu de niveau d’archétype. Elle recevrait 0 par défaut, ce qui est insuffisant. Attribuez-lui d’abord un niveau (sélectionnez %2$s ou plus dans la colonne de gauche).</string>
+    <string name="archetype_choix_impossible">Attribution impossible</string>
+
+    <string name="competences_custom_nouvelle">Nouvelle compétence</string>
+    <string name="competences_custom_nom">Nom de la compétence</string>
+    <string name="competences_custom_gerer">Gérer la compétence</string>
+    <string name="competences_custom_renommer">Renommer</string>
+    <string name="competences_custom_supprimer">Supprimer</string>
+    <string name="competences_creer_impossible_titre">Création impossible</string>
+    <string name="competences_creer_impossible_msg">L\'archétype est terminé : impossible de créer une compétence.</string>
+
+    <string name="competences_modif_impossible_titre">Modification impossible</string>
+    <string name="pdf_export_erreur_titre">Erreur d\'export PDF</string>
+
+    <string name="equipement_possede_titre">Équipement possédé</string>
+    <string name="equipement_aucun_objet">Aucun objet acheté</string>
+    <string name="equipement_fortune">Fortune : %1$d d</string>
+    <string name="equipement_enc_total">Encombrement total : %1$.1f / %2$.1f</string>
+    <string name="equipement_achat_impossible_titre">Achat impossible</string>
+    <string name="equipement_fortune_insuffisante">Votre fortune est insuffisante pour cet achat.</string>
+</resources>
