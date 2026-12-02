@@ -60,7 +60,7 @@
 
     <string name="beaute_confirmation_titre">Réduction de Beauté</string>
     <string name="beaute_confirmation_texte">Réduire la Beauté sous 10 détruira définitivement %1$d points. Voulez-vous continuer ?</string>
-    <string name="aide_invitation">Tapez sur le nom d\'une caractéristique pour afficher l\'aide.</string>
+    <string name="aide_invitation">Tapez sur le nom d'une caractéristique pour afficher l'aide.</string>
 
     <!-- Aide Caractéristiques -->
     <string name="aide_taille_titre">TAILLE</string>
@@ -184,10 +184,10 @@
     <string name="thanatos_cout_double">Coût × 2 (voie maudite)</string>
 
     <!-- Aide Compétences -->
-    <string name="aide_competence_generique">Texte d\'aide générique pour les compétences.</string>
+    <string name="aide_competence_generique">Texte d'aide générique pour les compétences.</string>
     <string name="aide_bricolage">Le bricolage permet de réparer des objets usuels ou de fabriquer des mécanismes simples.</string>
     <string name="aide_corps_a_corps">Maîtrise du combat sans armes, utilisant les poings, les pieds et les prises.</string>
-    <string name="aide_survie_exterieur">Capacité à trouver de la nourriture, de l\'eau et un abri en milieu sauvage tempéré.</string>
+    <string name="aide_survie_exterieur">Capacité à trouver de la nourriture, de l'eau et un abri en milieu sauvage tempéré.</string>
     <string name="aide_oniros">La voie des songes, permettant de manipuler la réalité du rêve.</string>
 
     <string name="sorts_connu_titre">Sorts connus</string>
@@ -204,7 +204,7 @@
     <string name="sorts_acheter">Acheter</string>
     <string name="sorts_voie_verrouillee">Un ou plusieurs sorts sont connus dans cette voie, le niveau n'est plus modifiable.</string>
 
-    <string name="archetype_erreur_niveau_insuffisant">Le niveau d\'archétype sélectionné (%1$s) n\'est pas assez grand pour %2$s (%3$s).</string>
+    <string name="archetype_erreur_niveau_insuffisant">Le niveau d'archétype sélectionné (%1$s) n'est pas assez grand pour %2$s (%3$s).</string>
     <string name="archetype_erreur_cloture_impossible">Impossible de terminer l’archétype : la compétence « %1$s » est à %2$s sur votre fiche et n’a pas reçu de niveau d’archétype. Elle recevrait 0 par défaut, ce qui est insuffisant. Attribuez-lui d’abord un niveau (sélectionnez %2$s ou plus dans la colonne de gauche).</string>
     <string name="archetype_choix_impossible">Attribution impossible</string>
 

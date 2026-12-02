@@ -7,6 +7,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.*
@@ -15,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -91,35 +94,42 @@ fun ArchetypeContent(
             // --- Colonne gauche (Niveaux) ---
             Column(
                 modifier = Modifier
-                    .width(140.dp)
                     .fillMaxHeight()
                     .verticalScroll(rememberScrollState())
-                    .padding(top = 8.dp, start = 8.dp)
+                    .padding(top = 8.dp, start = 8.dp, end = 4.dp)
             ) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp, end = 8.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    modifier = Modifier.padding(bottom = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text       = stringResource(Res.string.archetype_niveau),
-                        fontFamily = FontFamily.Serif,
-                        fontSize   = 13.sp,
-                        fontWeight = FontWeight.Bold,
-                        maxLines   = 1,
-                        softWrap   = false,
-                        color      = if (uiState.estComplet) VoyageurColors.NomCaracteristique.copy(alpha = 0.3f) else VoyageurColors.NomCaracteristique
-                    )
-                    Text(
-                        text       = "Nombre",
-                        fontFamily = FontFamily.Serif,
-                        fontSize   = 13.sp,
-                        fontWeight = FontWeight.Bold,
-                        maxLines   = 1,
-                        softWrap   = false,
-                        color      = if (uiState.estComplet) VoyageurColors.NomCaracteristique.copy(alpha = 0.3f) else VoyageurColors.NomCaracteristique
-                    )
+                    Box(modifier = Modifier.width(18.dp))
+                    Box(modifier = Modifier.width(48.dp), contentAlignment = Alignment.Center) {
+                        Text(
+                            text       = stringResource(Res.string.archetype_niveau),
+                            fontFamily = FontFamily.Serif,
+                            fontSize   = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines   = 1,
+                            softWrap   = false,
+                            color      = if (uiState.estComplet) VoyageurColors.NomCaracteristique.copy(alpha = 0.3f) else VoyageurColors.NomCaracteristique
+                        )
+                    }
+                    Box(modifier = Modifier.width(54.dp), contentAlignment = Alignment.Center) {
+                        Text(
+                            text       = "Nombre",
+                            fontFamily = FontFamily.Serif,
+                            fontSize   = 13.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines   = 1,
+                            softWrap   = false,
+                            color      = if (uiState.estComplet) VoyageurColors.NomCaracteristique.copy(alpha = 0.3f) else VoyageurColors.NomCaracteristique
+                        )
+                    }
                 }
-                HorizontalDivider(color = VoyageurColors.NomCaracteristique.copy(alpha = 0.3f))
+                HorizontalDivider(
+                    color = VoyageurColors.NomCaracteristique.copy(alpha = 0.3f),
+                    modifier = Modifier.width(120.dp)
+                )
 
                 uiState.colonneGauche.forEach { item ->
                     NiveauArchetypeRow(
@@ -133,7 +143,7 @@ fun ArchetypeContent(
 
             VerticalDivider(
                 color = VoyageurColors.NomCaracteristique.copy(alpha = 0.2f),
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp)
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 16.dp)
             )
 
             // --- Colonne droite (Compétences) ---
@@ -179,38 +189,46 @@ fun NiveauArchetypeRow(
     
     Row(
         modifier = Modifier
-            .fillMaxWidth()
             .clickable(enabled = !epuise, onClick = onSelectionne)
             .padding(vertical = 4.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            text = buildString {
-                if (item.selectionne) append("▶ ")
-                append("+${item.niveau}")
-            },
-            fontFamily = FontFamily.Serif,
-            fontSize = 14.sp,
-            fontWeight = if (item.selectionne) FontWeight.Bold else FontWeight.Normal,
-            color = when {
-                item.selectionne -> Color.Red
-                epuise -> VoyageurColors.NomCaracteristique.copy(alpha = 0.3f)
-                else -> VoyageurColors.NomCaracteristique
+        Box(modifier = Modifier.width(18.dp), contentAlignment = Alignment.CenterStart) {
+            if (item.selectionne) {
+                Icon(
+                    imageVector = Icons.Filled.PlayArrow,
+                    contentDescription = null,
+                    tint = Color.Red,
+                    modifier = Modifier.size(16.dp)
+                )
             }
-        )
-        Text(
-            text = item.restant.toString(),
-            fontFamily = FontFamily.Serif,
-            fontSize = 14.sp,
-            fontWeight = if (item.selectionne) FontWeight.Bold else FontWeight.Normal,
-            color = when {
-                item.selectionne -> Color.Red
-                epuise -> VoyageurColors.NomCaracteristique.copy(alpha = 0.3f)
-                else -> VoyageurColors.NomCaracteristique
-            },
-            modifier = Modifier.padding(end = 8.dp)
-        )
+        }
+        Box(modifier = Modifier.width(48.dp), contentAlignment = Alignment.Center) {
+            Text(
+                text = "+${item.niveau}",
+                fontFamily = FontFamily.Serif,
+                fontSize = 14.sp,
+                fontWeight = if (item.selectionne) FontWeight.Bold else FontWeight.Normal,
+                color = when {
+                    item.selectionne -> Color.Red
+                    epuise -> VoyageurColors.NomCaracteristique.copy(alpha = 0.3f)
+                    else -> VoyageurColors.NomCaracteristique
+                }
+            )
+        }
+        Box(modifier = Modifier.width(54.dp), contentAlignment = Alignment.Center) {
+            Text(
+                text = item.restant.toString(),
+                fontFamily = FontFamily.Serif,
+                fontSize = 14.sp,
+                fontWeight = if (item.selectionne) FontWeight.Bold else FontWeight.Normal,
+                color = when {
+                    item.selectionne -> Color.Red
+                    epuise -> VoyageurColors.NomCaracteristique.copy(alpha = 0.3f)
+                    else -> VoyageurColors.NomCaracteristique
+                }
+            )
+        }
     }
 }
 
@@ -233,18 +251,36 @@ fun CompetenceArchetypeRow(comp: CompetenceArchetype, estComplet: Boolean, onCli
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            text = comp.nom,
-            fontFamily = FontFamily.Serif,
-            fontSize = 16.sp,
-            fontWeight = if (aUnNiveau) FontWeight.Bold else FontWeight.Normal,
-            color = when {
-                comp.estGrise -> VoyageurColors.CompetenceGrisee
-                aUnNiveau -> Color.Black
-                else -> VoyageurColors.NomCaracteristique
-            },
-            modifier = Modifier.weight(1f)
-        )
+        Row(
+            modifier = Modifier.weight(1f),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = comp.nom,
+                fontFamily = FontFamily.Serif,
+                fontSize = 16.sp,
+                fontWeight = if (aUnNiveau) FontWeight.Bold else FontWeight.Normal,
+                color = when {
+                    comp.estGrise -> VoyageurColors.CompetenceGrisee
+                    aUnNiveau -> Color.Black
+                    else -> VoyageurColors.NomCaracteristique
+                },
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false)
+            )
+            if (comp.niveauActuel != comp.niveauBase) {
+                val niveauActuelStr = if (comp.niveauActuel > 0) "+${comp.niveauActuel}" else comp.niveauActuel.toString()
+                Text(
+                    text = "($niveauActuelStr)",
+                    modifier = Modifier.padding(start = 6.dp),
+                    fontFamily = FontFamily.Serif,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Normal,
+                    color = if (comp.estGrise) VoyageurColors.CompetenceGrisee else VoyageurColors.NomCaracteristique
+                )
+            }
+        }
         Text(
             text = niveauStr,
             fontFamily = FontFamily.Serif,
