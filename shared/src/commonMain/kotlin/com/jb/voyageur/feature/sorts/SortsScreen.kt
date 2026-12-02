@@ -15,6 +15,7 @@ import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -161,78 +162,84 @@ fun SortsContent(
                 Column(modifier = Modifier.fillMaxSize()) {
                     HorizontalPager(
                         state = pagerState,
-                        modifier = Modifier.weight(1f).padding(top = 16.dp),
+                        modifier = Modifier.weight(1f).clipToBounds().padding(top = 16.dp),
                         verticalAlignment = Alignment.Top
                     ) { page ->
                         val col = colonnesAffichees[page]
                         val cle = if (col.isConnu) "connu" else (col.voie?.name ?: col.titre)
-                        LazyColumn(
-                            state = etatPour(cle),
-                            modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(end = 12.dp)
-                        ) {
-                            if (col.isConnu) {
-                                val grouped = col.sorts.groupBy { it.voie }
-                                grouped.forEach { (voie, sortsDansVoie) ->
-                                    item(key = "header_${voie.name}") {
-                                        Surface(
-                                            color = VoyageurColors.NomCaracteristique.copy(alpha = 0.05f),
-                                            modifier = Modifier.fillMaxWidth()
-                                        ) {
-                                            Row(
-                                                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 4.dp),
-                                                horizontalArrangement = Arrangement.SpaceBetween,
-                                                verticalAlignment = Alignment.CenterVertically
+                        Box(modifier = Modifier.fillMaxSize()) {
+                            LazyColumn(
+                                state = etatPour(cle),
+                                modifier = Modifier.fillMaxSize(),
+                                contentPadding = PaddingValues(end = 12.dp)
+                            ) {
+                                if (col.isConnu) {
+                                    val grouped = col.sorts.groupBy { it.voie }
+                                    grouped.forEach { (voie, sortsDansVoie) ->
+                                        item(key = "header_${voie.name}") {
+                                            Surface(
+                                                color = VoyageurColors.NomCaracteristique.copy(alpha = 0.05f),
+                                                modifier = Modifier.fillMaxWidth()
                                             ) {
-                                                Text(
-                                                    text = voie.name.lowercase().replaceFirstChar { it.uppercase() },
-                                                    fontFamily = getLuminariFontFamily(),
-                                                    fontSize = 18.sp,
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = Color.Black
-                                                )
-                                                val points = state.pointsParVoie[voie] ?: 0
-                                                Text(
-                                                    text = "($points)",
-                                                    fontFamily = FontFamily.Serif,
-                                                    fontSize = 16.sp,
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = Color.Black
-                                                )
+                                                Row(
+                                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 4.dp),
+                                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                                    verticalAlignment = Alignment.CenterVertically
+                                                ) {
+                                                    Text(
+                                                        text = voie.name.lowercase().replaceFirstChar { it.uppercase() },
+                                                        fontFamily = getLuminariFontFamily(),
+                                                        fontSize = 18.sp,
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = Color.Black
+                                                    )
+                                                    val points = state.pointsParVoie[voie] ?: 0
+                                                    Text(
+                                                        text = "($points)",
+                                                        fontFamily = FontFamily.Serif,
+                                                        fontSize = 16.sp,
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = Color.Black
+                                                    )
+                                                }
                                             }
                                         }
+                                        items(sortsDansVoie, key = { it.nom + it.voie.name }) { sort ->
+                                            SpellRow(
+                                                sort = sort,
+                                                estAchete = true,
+                                                niveauDraconic = state.niveauxDraconic[sort.voie] ?: -11,
+                                                isConnuColumn = true,
+                                                onClick = { sortSelectionne = sort }
+                                            )
+                                            HorizontalDivider(color = VoyageurColors.NomCaracteristique.copy(alpha = 0.06f))
+                                        }
                                     }
-                                    items(sortsDansVoie, key = { it.nom + it.voie.name }) { sort ->
+                                } else {
+                                    items(col.sorts, key = { it.nom + it.voie.name }) { sort ->
+                                        val estAchete = (sort.nom to sort.voie) in state.sortsAchetes
+                                        val niveauDraconic = state.niveauxDraconic[sort.voie] ?: -11
+                                        
                                         SpellRow(
                                             sort = sort,
-                                            estAchete = true,
-                                            niveauDraconic = state.niveauxDraconic[sort.voie] ?: -11,
-                                            isConnuColumn = true,
+                                            estAchete = estAchete,
+                                            niveauDraconic = niveauDraconic,
+                                            isConnuColumn = false,
                                             onClick = { sortSelectionne = sort }
                                         )
                                         HorizontalDivider(color = VoyageurColors.NomCaracteristique.copy(alpha = 0.06f))
                                     }
                                 }
-                            } else {
-                                items(col.sorts, key = { it.nom + it.voie.name }) { sort ->
-                                    val estAchete = (sort.nom to sort.voie) in state.sortsAchetes
-                                    val niveauDraconic = state.niveauxDraconic[sort.voie] ?: -11
-                                    
-                                    SpellRow(
-                                        sort = sort,
-                                        estAchete = estAchete,
-                                        niveauDraconic = niveauDraconic,
-                                        isConnuColumn = false,
-                                        onClick = { sortSelectionne = sort }
-                                    )
-                                    HorizontalDivider(color = VoyageurColors.NomCaracteristique.copy(alpha = 0.06f))
-                                }
                             }
+                            BarreDefilement(
+                                state = etatPour(cle),
+                                modifier = Modifier.align(Alignment.TopEnd).fillMaxHeight()
+                            )
                         }
                     }
 
                     Surface(
-                        color = VoyageurColors.ParcheminBase.copy(alpha = 0.3f),
+                        color = VoyageurColors.ParcheminBase,
                         shadowElevation = 0.dp,
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -257,15 +264,6 @@ fun SortsContent(
                             )
                         }
                     }
-                }
-
-                val colCourante = colonnesAffichees.getOrNull(pagerState.currentPage)
-                val cleCourante = colCourante?.let { if (it.isConnu) "connu" else (it.voie?.name ?: it.titre) }
-                if (cleCourante != null) {
-                    BarreDefilement(
-                        state = etatPour(cleCourante),
-                        modifier = Modifier.align(Alignment.TopEnd).fillMaxHeight()
-                    )
                 }
             }
         }

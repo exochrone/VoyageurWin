@@ -13,6 +13,7 @@ import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -90,7 +91,8 @@ fun EquipementContent(
 ) {
     val aDesPossedes = uiState.colonnePossedes.groupes.isNotEmpty()
     val nbColonnes = (if (aDesPossedes) 1 else 0) + uiState.colonnesCatalogue.size
-    val etatsListes = List(nbColonnes) { rememberLazyListState() }
+    val etatsListes = remember { mutableMapOf<String, LazyListState>() }
+    fun etatPour(cle: String) = etatsListes.getOrPut(cle) { LazyListState() }
     val pagerState = rememberPagerState { nbColonnes }
     val scope = rememberCoroutineScope()
 
@@ -171,32 +173,45 @@ fun EquipementContent(
                 Column(modifier = Modifier.fillMaxSize()) {
                     HorizontalPager(
                         state = pagerState,
-                        modifier = Modifier.weight(1f).padding(top = 8.dp),
+                        modifier = Modifier.weight(1f).clipToBounds().padding(top = 8.dp),
                         verticalAlignment = Alignment.Top
                     ) { page ->
                         if (aDesPossedes && page == 0) {
-                            ColonnePossedes(
-                                colonne = uiState.colonnePossedes,
-                                onAcheter = onAcheter,
-                                onRembourser = onRembourser,
-                                fortune = uiState.fortune,
-                                state = etatsListes[page]
-                            )
+                            Box(modifier = Modifier.fillMaxSize()) {
+                                ColonnePossedes(
+                                    colonne = uiState.colonnePossedes,
+                                    onAcheter = onAcheter,
+                                    onRembourser = onRembourser,
+                                    fortune = uiState.fortune,
+                                    state = etatPour("possedes")
+                                )
+                                BarreDefilement(
+                                    state = etatPour("possedes"),
+                                    modifier = Modifier.align(Alignment.TopEnd).fillMaxHeight()
+                                )
+                            }
                         } else {
                             val catalogueIndex = if (aDesPossedes) page - 1 else page
-                            ColonneCatalogue(
-                                colonne = uiState.colonnesCatalogue[catalogueIndex],
-                                onAcheter = onAcheter,
-                                onRembourser = onRembourser,
-                                fortune = uiState.fortune,
-                                state = etatsListes[page]
-                            )
+                            val colCat = uiState.colonnesCatalogue[catalogueIndex]
+                            Box(modifier = Modifier.fillMaxSize()) {
+                                ColonneCatalogue(
+                                    colonne = colCat,
+                                    onAcheter = onAcheter,
+                                    onRembourser = onRembourser,
+                                    fortune = uiState.fortune,
+                                    state = etatPour(colCat.categorie.nom)
+                                )
+                                BarreDefilement(
+                                    state = etatPour(colCat.categorie.nom),
+                                    modifier = Modifier.align(Alignment.TopEnd).fillMaxHeight()
+                                )
+                            }
                         }
                     }
 
                     // Pied de page : Fortune et Encombrement
                     Surface(
-                        color = VoyageurColors.ParcheminBase.copy(alpha = 0.3f),
+                        color = VoyageurColors.ParcheminBase,
                         shadowElevation = 0.dp,
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -225,10 +240,6 @@ fun EquipementContent(
                         }
                     }
                 }
-                BarreDefilement(
-                    state = etatsListes[pagerState.currentPage],
-                    modifier = Modifier.align(Alignment.TopEnd).fillMaxHeight()
-                )
             }
         }
     }

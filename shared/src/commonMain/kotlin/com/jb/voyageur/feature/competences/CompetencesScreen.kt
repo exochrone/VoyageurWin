@@ -18,6 +18,7 @@ import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -402,78 +403,85 @@ fun CompetencesContent(
                         state = pagerState,
                         modifier = Modifier
                             .weight(1f)
+                            .clipToBounds()
                             .padding(top = 0.dp),
                         verticalAlignment = Alignment.Top
                     ) { page ->
                         val colonne = uiState.colonnes[page]
                         Column(modifier = Modifier.fillMaxSize()) {
-                            LazyColumn(
-                                state = etatPour(colonne.famille.name),
-                                modifier = Modifier.weight(1f),
-                                contentPadding = PaddingValues(start = 0.dp, end = 12.dp, top = 12.dp, bottom = 8.dp)
-                            ) {
-                                items(colonne.items, key = { 
-                                    when(it) {
-                                        is CompetenceUiItem.Individuelle -> it.customKey ?: it.competence.nom
-                                        is CompetenceUiItem.Placeholder -> "placeholder_${it.famille.name}_${it.index}"
-                                    }
-                                }) { item ->
-                                    when(item) {
-                                        is CompetenceUiItem.Individuelle -> {
-                                            CompetenceRow(
-                                                nom = item.competence.nom,
-                                                niveauActuel = item.niveauActuel,
-                                                niveauBase = item.competence.niveauBase,
-                                                coutCumule = item.coutCumule,
-                                                borneInf = item.borneInf,
-                                                borneSup = item.borneSup,
-                                                onNiveauChange = { nouveau ->
-                                                    when {
-                                                        item.appartientAuTronc != null ->
-                                                            onTroncChange(item.appartientAuTronc, item.competence.nom, nouveau)
-                                                        item.competence.famille == FamilleCompetence.DRACONIC -> {
-                                                            val voie = VoieDraconic.entries.firstOrNull {
-                                                                it.name.lowercase().replaceFirstChar { c -> c.uppercase() } == item.competence.nom
+                            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                                LazyColumn(
+                                    state = etatPour(colonne.famille.name),
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentPadding = PaddingValues(start = 0.dp, end = 12.dp, top = 12.dp, bottom = 8.dp)
+                                ) {
+                                    items(colonne.items, key = { 
+                                        when(it) {
+                                            is CompetenceUiItem.Individuelle -> it.customKey ?: it.competence.nom
+                                            is CompetenceUiItem.Placeholder -> "placeholder_${it.famille.name}_${it.index}"
+                                        }
+                                    }) { item ->
+                                        when(item) {
+                                            is CompetenceUiItem.Individuelle -> {
+                                                CompetenceRow(
+                                                    nom = item.competence.nom,
+                                                    niveauActuel = item.niveauActuel,
+                                                    niveauBase = item.competence.niveauBase,
+                                                    coutCumule = item.coutCumule,
+                                                    borneInf = item.borneInf,
+                                                    borneSup = item.borneSup,
+                                                    onNiveauChange = { nouveau ->
+                                                        when {
+                                                            item.appartientAuTronc != null ->
+                                                                onTroncChange(item.appartientAuTronc, item.competence.nom, nouveau)
+                                                            item.competence.famille == FamilleCompetence.DRACONIC -> {
+                                                                val voie = VoieDraconic.entries.firstOrNull {
+                                                                    it.name.lowercase().replaceFirstChar { c -> c.uppercase() } == item.competence.nom
+                                                                }
+                                                                if (voie != null) onDraconicChange(voie, nouveau)
                                                             }
-                                                            if (voie != null) onDraconicChange(voie, nouveau)
+                                                            else ->
+                                                                onCompetenceChange(item.customKey ?: item.competence.nom, item.competence.niveauBase, nouveau)
                                                         }
-                                                        else ->
-                                                            onCompetenceChange(item.customKey ?: item.competence.nom, item.competence.niveauBase, nouveau)
-                                                    }
-                                                },
-                                                onAideRequise = { onAideRequise(item.competence.nom) },
-                                                onFermerAide = onFermerAide,
-                                                onDragEnd = onDragEnd,
-                                                onAtBorneChange = { isAtBorne -> onAtBorneChange(item, isAtBorne) },
-                                                isForceRed = item.competence.nom in highlightedSkills,
-                                                isVerrouille = item.estVerrouilleParSorts,
-                                                isCustom = item.isCustom,
-                                                onCustomNameClick = { onManageCustom(item) },
-                                                onVerrouilleClick = {
-                                                    val voie = VoieDraconic.entries.firstOrNull {
-                                                        it.name.lowercase().replaceFirstChar { c -> c.uppercase() } == item.competence.nom
-                                                    }
-                                                    if (voie != null) onDraconicChange(voie, item.niveauActuel)
-                                                },
-                                                modifier = Modifier.padding(vertical = 2.dp)
-                                            )
+                                                    },
+                                                    onAideRequise = { onAideRequise(item.competence.nom) },
+                                                    onFermerAide = onFermerAide,
+                                                    onDragEnd = onDragEnd,
+                                                    onAtBorneChange = { isAtBorne -> onAtBorneChange(item, isAtBorne) },
+                                                    isForceRed = item.competence.nom in highlightedSkills,
+                                                    isVerrouille = item.estVerrouilleParSorts,
+                                                    isCustom = item.isCustom,
+                                                    onCustomNameClick = { onManageCustom(item) },
+                                                    onVerrouilleClick = {
+                                                        val voie = VoieDraconic.entries.firstOrNull {
+                                                            it.name.lowercase().replaceFirstChar { c -> c.uppercase() } == item.competence.nom
+                                                        }
+                                                        if (voie != null) onDraconicChange(voie, item.niveauActuel)
+                                                    },
+                                                    modifier = Modifier.padding(vertical = 2.dp)
+                                                )
+                                            }
+                                            is CompetenceUiItem.Placeholder -> {
+                                                PlaceholderRow(
+                                                    onClick = { onAddCustom(item.famille, item.index) },
+                                                    modifier = Modifier.padding(vertical = 2.dp)
+                                                )
+                                            }
                                         }
-                                        is CompetenceUiItem.Placeholder -> {
-                                            PlaceholderRow(
-                                                onClick = { onAddCustom(item.famille, item.index) },
-                                                modifier = Modifier.padding(vertical = 2.dp)
-                                            )
-                                        }
+                                        HorizontalDivider(color = VoyageurColors.NomCaracteristique.copy(alpha = 0.06f))
                                     }
-                                    HorizontalDivider(color = VoyageurColors.NomCaracteristique.copy(alpha = 0.06f))
                                 }
+                                BarreDefilement(
+                                    state = etatPour(colonne.famille.name),
+                                    modifier = Modifier.align(Alignment.TopEnd).fillMaxHeight()
+                                )
                             }
 
                             // Zone d'aide fixe en bas de l'onglet
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(140.dp)
+                                    .height(125.dp)
                                     .verticalScroll(rememberScrollState())
                                     .padding(end = 12.dp)
                             ) {
@@ -507,7 +515,7 @@ fun CompetencesContent(
                     }
 
                     Surface(
-                        color = VoyageurColors.ParcheminBase.copy(alpha = 0.3f),
+                        color = VoyageurColors.ParcheminBase,
                         shadowElevation = 0.dp,
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -565,13 +573,6 @@ fun CompetencesContent(
                             )
                         }
                     }
-                }
-                val colonneCourante = uiState.colonnes.getOrNull(pagerState.currentPage)
-                if (colonneCourante != null) {
-                    BarreDefilement(
-                        state = etatPour(colonneCourante.famille.name),
-                        modifier = Modifier.align(Alignment.TopEnd).fillMaxHeight()
-                    )
                 }
             }
         }
