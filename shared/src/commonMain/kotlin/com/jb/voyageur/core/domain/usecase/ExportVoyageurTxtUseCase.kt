@@ -14,6 +14,13 @@ class ExportVoyageurTxtUseCase(
         return generateTxt(voyageur)
     }
 
+    private fun formatVoieLabel(voieName: String): String {
+        val name = voieName.lowercase().replaceFirstChar { it.uppercase() }
+        val firstChar = name.firstOrNull()?.lowercaseChar() ?: ' '
+        val prefix = if (firstChar in listOf('a', 'e', 'i', 'o', 'u', 'y', 'h')) "Voie d'" else "Voie de "
+        return "$prefix$name"
+    }
+
     private suspend fun generateTxt(v: Voyageur): String {
         val sb = StringBuilder()
 
@@ -210,7 +217,7 @@ class ExportVoyageurTxtUseCase(
                 VoieDraconic.entries.forEach { voie ->
                     val sortsVoie = sortsParVoie[voie] ?: emptyList()
                     if (sortsVoie.isNotEmpty()) {
-                        sb.append("\nVoie de ${voie.name.lowercase().replaceFirstChar { it.uppercase() }} :\n")
+                        sb.append("\n${formatVoieLabel(voie.name)} :\n")
                         sortsVoie.forEach { sort ->
                             sb.append(String.format("  - %s (Coût : %d pts)\n", sort.nom, sort.coutPaye))
                         }

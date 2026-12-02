@@ -3,7 +3,9 @@ package com.jb.voyageur.feature.equipement
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.*
@@ -88,6 +90,7 @@ fun EquipementContent(
 ) {
     val aDesPossedes = uiState.colonnePossedes.groupes.isNotEmpty()
     val nbColonnes = (if (aDesPossedes) 1 else 0) + uiState.colonnesCatalogue.size
+    val etatsListes = List(nbColonnes) { rememberLazyListState() }
     val pagerState = rememberPagerState { nbColonnes }
     val scope = rememberCoroutineScope()
 
@@ -164,56 +167,67 @@ fun EquipementContent(
                 }
             }
 
-            HorizontalPager(
-                state = pagerState,
-                modifier = Modifier.weight(1f).padding(top = 8.dp, bottom = 64.dp)
-            ) { page ->
-                if (aDesPossedes && page == 0) {
-                    ColonnePossedes(
-                        colonne = uiState.colonnePossedes,
-                        onAcheter = onAcheter,
-                        onRembourser = onRembourser,
-                        fortune = uiState.fortune
-                    )
-                } else {
-                    val catalogueIndex = if (aDesPossedes) page - 1 else page
-                    ColonneCatalogue(
-                        colonne = uiState.colonnesCatalogue[catalogueIndex],
-                        onAcheter = onAcheter,
-                        onRembourser = onRembourser,
-                        fortune = uiState.fortune
-                    )
-                }
-            }
-        }
+            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    HorizontalPager(
+                        state = pagerState,
+                        modifier = Modifier.weight(1f).padding(top = 8.dp),
+                        verticalAlignment = Alignment.Top
+                    ) { page ->
+                        if (aDesPossedes && page == 0) {
+                            ColonnePossedes(
+                                colonne = uiState.colonnePossedes,
+                                onAcheter = onAcheter,
+                                onRembourser = onRembourser,
+                                fortune = uiState.fortune,
+                                state = etatsListes[page]
+                            )
+                        } else {
+                            val catalogueIndex = if (aDesPossedes) page - 1 else page
+                            ColonneCatalogue(
+                                colonne = uiState.colonnesCatalogue[catalogueIndex],
+                                onAcheter = onAcheter,
+                                onRembourser = onRembourser,
+                                fortune = uiState.fortune,
+                                state = etatsListes[page]
+                            )
+                        }
+                    }
 
-        // Pied de page : Fortune et Encombrement
-        Surface(
-            color = VoyageurColors.ParcheminBase.copy(alpha = 0.3f),
-            shadowElevation = 0.dp,
-            modifier = Modifier.align(Alignment.BottomEnd).fillMaxWidth()
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = stringResource(Res.string.equipement_fortune, uiState.fortune),
-                    fontFamily = FontFamily.Serif,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = if (uiState.fortune < 0) VoyageurColors.ValeurCaracteristique else VoyageurColors.NomCaracteristique
-                )
-                
-                val encTotalStr = formatEnc(uiState.colonnePossedes.encTotal)
-                val encMaxStr = formatEnc(uiState.encMax)
-                Text(
-                    text = "Encombrement total : $encTotalStr / $encMaxStr",
-                    fontFamily = FontFamily.Serif,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = if (uiState.colonnePossedes.encTotal > uiState.encMax) VoyageurColors.ValeurCaracteristique else VoyageurColors.NomCaracteristique
+                    // Pied de page : Fortune et Encombrement
+                    Surface(
+                        color = VoyageurColors.ParcheminBase.copy(alpha = 0.3f),
+                        shadowElevation = 0.dp,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp).padding(end = 12.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = stringResource(Res.string.equipement_fortune, uiState.fortune),
+                                fontFamily = FontFamily.Serif,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = if (uiState.fortune < 0) VoyageurColors.ValeurCaracteristique else VoyageurColors.NomCaracteristique
+                            )
+
+                            val encTotalStr = formatEnc(uiState.colonnePossedes.encTotal)
+                            val encMaxStr = formatEnc(uiState.encMax)
+                            Text(
+                                text = "Encombrement total : $encTotalStr / $encMaxStr",
+                                fontFamily = FontFamily.Serif,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = if (uiState.colonnePossedes.encTotal > uiState.encMax) VoyageurColors.ValeurCaracteristique else VoyageurColors.NomCaracteristique
+                            )
+                        }
+                    }
+                }
+                BarreDefilement(
+                    state = etatsListes[pagerState.currentPage],
+                    modifier = Modifier.align(Alignment.TopEnd).fillMaxHeight()
                 )
             }
         }
@@ -234,7 +248,8 @@ fun ColonnePossedes(
     colonne: ColonneEquipement.Possedes,
     onAcheter: (ObjetEquipement) -> Unit,
     onRembourser: (String) -> Unit,
-    fortune: Int
+    fortune: Int,
+    state: LazyListState = rememberLazyListState()
 ) {
     if (colonne.groupes.isEmpty()) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -247,7 +262,11 @@ fun ColonnePossedes(
         return
     }
 
-    LazyColumn(modifier = Modifier.fillMaxSize()) {
+    LazyColumn(
+        state = state,
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(end = 12.dp)
+    ) {
         colonne.groupes.forEach { (categorie, objets) ->
             item(key = "header_$categorie") {
                 Surface(
@@ -325,9 +344,14 @@ fun ColonneCatalogue(
     colonne: ColonneEquipement.Catalogue,
     onAcheter: (ObjetEquipement) -> Unit,
     onRembourser: (String) -> Unit,
-    fortune: Int
+    fortune: Int,
+    state: LazyListState = rememberLazyListState()
 ) {
-    LazyColumn(modifier = Modifier.fillMaxSize()) {
+    LazyColumn(
+        state = state,
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(end = 12.dp)
+    ) {
         items(colonne.categorie.objets, key = { it.nom }) { objet ->
             val quantite = colonne.quantitesAchetees[objet.nom] ?: 0
             ObjetCatalogueRow(

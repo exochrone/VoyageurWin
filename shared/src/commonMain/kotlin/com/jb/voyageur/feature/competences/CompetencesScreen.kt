@@ -5,8 +5,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
@@ -341,6 +344,7 @@ fun CompetencesContent(
     onAddCustom: (FamilleCompetence, Int) -> Unit,
     onManageCustom: (CompetenceUiItem.Individuelle) -> Unit
 ) {
+    val etatsListes = List(uiState.colonnes.size) { rememberLazyListState() }
     val pagerState = rememberPagerState { uiState.colonnes.size }
     val scope = rememberCoroutineScope()
     val widthSizeClass = LocalWindowWidthSizeClass.current
@@ -390,170 +394,179 @@ fun CompetencesContent(
                 }
             }
 
-            HorizontalPager(
-                state = pagerState,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(top = 0.dp)
-                    .padding(bottom = 40.dp),
-                verticalAlignment = Alignment.Top
-            ) { page ->
-                val colonne = uiState.colonnes[page]
+            Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                 Column(modifier = Modifier.fillMaxSize()) {
-                    LazyColumn(
-                        modifier = Modifier.weight(1f),
-                        contentPadding = PaddingValues(top = 12.dp, bottom = 8.dp)
-                    ) {
-                        items(colonne.items, key = { 
-                            when(it) {
-                                is CompetenceUiItem.Individuelle -> it.customKey ?: it.competence.nom
-                                is CompetenceUiItem.Placeholder -> "placeholder_${it.famille.name}_${it.index}"
-                            }
-                        }) { item ->
-                            when(item) {
-                                is CompetenceUiItem.Individuelle -> {
-                                    CompetenceRow(
-                                        nom = item.competence.nom,
-                                        niveauActuel = item.niveauActuel,
-                                        niveauBase = item.competence.niveauBase,
-                                        coutCumule = item.coutCumule,
-                                        borneInf = item.borneInf,
-                                        borneSup = item.borneSup,
-                                        onNiveauChange = { nouveau ->
-                                            when {
-                                                item.appartientAuTronc != null ->
-                                                    onTroncChange(item.appartientAuTronc, item.competence.nom, nouveau)
-                                                item.competence.famille == FamilleCompetence.DRACONIC -> {
+                    HorizontalPager(
+                        state = pagerState,
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(top = 0.dp),
+                        verticalAlignment = Alignment.Top
+                    ) { page ->
+                        val colonne = uiState.colonnes[page]
+                        Column(modifier = Modifier.fillMaxSize()) {
+                            LazyColumn(
+                                state = etatsListes[page],
+                                modifier = Modifier.weight(1f),
+                                contentPadding = PaddingValues(start = 0.dp, end = 12.dp, top = 12.dp, bottom = 8.dp)
+                            ) {
+                                items(colonne.items, key = { 
+                                    when(it) {
+                                        is CompetenceUiItem.Individuelle -> it.customKey ?: it.competence.nom
+                                        is CompetenceUiItem.Placeholder -> "placeholder_${it.famille.name}_${it.index}"
+                                    }
+                                }) { item ->
+                                    when(item) {
+                                        is CompetenceUiItem.Individuelle -> {
+                                            CompetenceRow(
+                                                nom = item.competence.nom,
+                                                niveauActuel = item.niveauActuel,
+                                                niveauBase = item.competence.niveauBase,
+                                                coutCumule = item.coutCumule,
+                                                borneInf = item.borneInf,
+                                                borneSup = item.borneSup,
+                                                onNiveauChange = { nouveau ->
+                                                    when {
+                                                        item.appartientAuTronc != null ->
+                                                            onTroncChange(item.appartientAuTronc, item.competence.nom, nouveau)
+                                                        item.competence.famille == FamilleCompetence.DRACONIC -> {
+                                                            val voie = VoieDraconic.entries.firstOrNull {
+                                                                it.name.lowercase().replaceFirstChar { c -> c.uppercase() } == item.competence.nom
+                                                            }
+                                                            if (voie != null) onDraconicChange(voie, nouveau)
+                                                        }
+                                                        else ->
+                                                            onCompetenceChange(item.customKey ?: item.competence.nom, item.competence.niveauBase, nouveau)
+                                                    }
+                                                },
+                                                onAideRequise = { onAideRequise(item.competence.nom) },
+                                                onFermerAide = onFermerAide,
+                                                onDragEnd = onDragEnd,
+                                                onAtBorneChange = { isAtBorne -> onAtBorneChange(item, isAtBorne) },
+                                                isForceRed = item.competence.nom in highlightedSkills,
+                                                isVerrouille = item.estVerrouilleParSorts,
+                                                isCustom = item.isCustom,
+                                                onCustomNameClick = { onManageCustom(item) },
+                                                onVerrouilleClick = {
                                                     val voie = VoieDraconic.entries.firstOrNull {
                                                         it.name.lowercase().replaceFirstChar { c -> c.uppercase() } == item.competence.nom
                                                     }
-                                                    if (voie != null) onDraconicChange(voie, nouveau)
-                                                }
-                                                else ->
-                                                    onCompetenceChange(item.customKey ?: item.competence.nom, item.competence.niveauBase, nouveau)
-                                            }
-                                        },
-                                        onAideRequise = { onAideRequise(item.competence.nom) },
-                                        onFermerAide = onFermerAide,
-                                        onDragEnd = onDragEnd,
-                                        onAtBorneChange = { isAtBorne -> onAtBorneChange(item, isAtBorne) },
-                                        isForceRed = item.competence.nom in highlightedSkills,
-                                        isVerrouille = item.estVerrouilleParSorts,
-                                        isCustom = item.isCustom,
-                                        onCustomNameClick = { onManageCustom(item) },
-                                        onVerrouilleClick = {
-                                            val voie = VoieDraconic.entries.firstOrNull {
-                                                it.name.lowercase().replaceFirstChar { c -> c.uppercase() } == item.competence.nom
-                                            }
-                                            if (voie != null) onDraconicChange(voie, item.niveauActuel)
-                                        },
-                                        modifier = Modifier.padding(vertical = 2.dp)
-                                    )
-                                }
-                                is CompetenceUiItem.Placeholder -> {
-                                    PlaceholderRow(
-                                        onClick = { onAddCustom(item.famille, item.index) },
-                                        modifier = Modifier.padding(vertical = 2.dp)
-                                    )
+                                                    if (voie != null) onDraconicChange(voie, item.niveauActuel)
+                                                },
+                                                modifier = Modifier.padding(vertical = 2.dp)
+                                            )
+                                        }
+                                        is CompetenceUiItem.Placeholder -> {
+                                            PlaceholderRow(
+                                                onClick = { onAddCustom(item.famille, item.index) },
+                                                modifier = Modifier.padding(vertical = 2.dp)
+                                            )
+                                        }
+                                    }
+                                    HorizontalDivider(color = VoyageurColors.NomCaracteristique.copy(alpha = 0.06f))
                                 }
                             }
-                            HorizontalDivider(color = VoyageurColors.NomCaracteristique.copy(alpha = 0.06f))
+
+                            // Zone d'aide fixe en bas de l'onglet
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(140.dp)
+                                    .verticalScroll(rememberScrollState())
+                                    .padding(end = 12.dp)
+                            ) {
+                                if (aideActive != null) {
+                                    val estDansCetteColonne = colonne.items.any {
+                                        when(it) {
+                                            is CompetenceUiItem.Individuelle -> (it.customKey ?: it.competence.nom) == aideActive
+                                            else -> false
+                                        }
+                                    }
+                                    if (estDansCetteColonne) {
+                                        val aide = viewModel.aideCompetenceProvider.pour(aideActive)
+                                        var finalDescription = aide.description
+                                        val item = uiState.colonnes.flatMap { it.items }
+                                            .filterIsInstance<CompetenceUiItem.Individuelle>()
+                                            .find { (it.customKey ?: it.competence.nom) == aideActive }
+                                        val niveauArchetype = uiState.niveauxArchetype[aideActive]
+                                            
+                                        if (item != null && niveauArchetype != null && item.niveauActuel == niveauArchetype) {
+                                            finalDescription += "\n\nNiveau d'archétype atteint"
+                                        }
+                                        if (item?.estVerrouilleParSorts == true && item?.competence?.famille == FamilleCompetence.DRACONIC) {
+                                            finalDescription += "\n\n" + stringResource(Res.string.sorts_voie_verrouillee)
+                                        }
+
+                                        InfoAideContent(titre = aide.titre, description = finalDescription)
+                                    }
+                                }
+                            }
                         }
                     }
 
-                    // Zone d'aide fixe en bas de l'onglet
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(120.dp)
+                    Surface(
+                        color = VoyageurColors.ParcheminBase.copy(alpha = 0.3f),
+                        shadowElevation = 0.dp,
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        if (aideActive != null) {
-                            val estDansCetteColonne = colonne.items.any {
-                                when(it) {
-                                    is CompetenceUiItem.Individuelle -> (it.customKey ?: it.competence.nom) == aideActive
-                                    else -> false
-                                }
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 12.dp)
+                                .padding(end = 12.dp),
+                            horizontalAlignment = Alignment.End
+                        ) {
+                            if (uiState.hautRevant) {
+                                Text(
+                                    text = stringResource(Res.string.sorts_points_sorts, uiState.pointsSortsUtilises),
+                                    fontFamily = FontFamily.Serif,
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = VoyageurColors.NomCaracteristique,
+                                    textAlign = TextAlign.End,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
                             }
-                            if (estDansCetteColonne) {
-                                val aide = viewModel.aideCompetenceProvider.pour(aideActive)
-                                var finalDescription = aide.description
-                                val item = uiState.colonnes.flatMap { it.items }
-                                    .filterIsInstance<CompetenceUiItem.Individuelle>()
-                                    .find { (it.customKey ?: it.competence.nom) == aideActive }
-                                val niveauArchetype = uiState.niveauxArchetype[aideActive]
-                                    
-                                if (item != null && niveauArchetype != null && item.niveauActuel == niveauArchetype) {
-                                    finalDescription += "\n\nNiveau d'archétype atteint"
-                                }
-                                if (item?.estVerrouilleParSorts == true && item?.competence?.famille == FamilleCompetence.DRACONIC) {
-                                    finalDescription += "\n\n" + stringResource(Res.string.sorts_voie_verrouillee)
-                                }
 
-                                InfoAideContent(titre = aide.titre, description = finalDescription)
+                            val fullText = stringResource(Res.string.xp_restants, uiState.pointsRestants)
+                            val valueStr = uiState.pointsRestants.toString()
+                            val startIndex = fullText.indexOf(valueStr)
+                            
+                            val annotatedText = buildAnnotatedString {
+                                append(fullText)
+                                if (startIndex != -1) {
+                                    addStyle(
+                                        style = SpanStyle(
+                                            color = if (isXPBlocked)
+                                                Color(0xFFFF0000)
+                                            else if (uiState.pointsRestants < 0)
+                                                VoyageurColors.ValeurCaracteristique
+                                            else
+                                                Color.Black,
+                                            fontWeight = FontWeight.Bold
+                                        ),
+                                        start = startIndex,
+                                        end = startIndex + valueStr.length
+                                    )
+                                }
                             }
+
+                            Text(
+                                text = annotatedText,
+                                fontFamily = FontFamily.Serif,
+                                fontSize = 16.sp,
+                                color = VoyageurColors.NomCaracteristique,
+                                textAlign = TextAlign.End,
+                                maxLines = 1,
+                                softWrap = false
+                            )
                         }
                     }
                 }
-            }
-        }
-
-        Surface(
-            color = VoyageurColors.ParcheminBase.copy(alpha = 0.3f),
-            shadowElevation = 0.dp,
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .fillMaxWidth()
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                horizontalAlignment = Alignment.End
-            ) {
-                if (uiState.hautRevant) {
-                    Text(
-                        text = stringResource(Res.string.sorts_points_sorts, uiState.pointsSortsUtilises),
-                        fontFamily = FontFamily.Serif,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = VoyageurColors.NomCaracteristique,
-                        textAlign = TextAlign.End,
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                }
-
-                val fullText = stringResource(Res.string.xp_restants, uiState.pointsRestants)
-                val valueStr = uiState.pointsRestants.toString()
-                val startIndex = fullText.indexOf(valueStr)
-                
-                val annotatedText = buildAnnotatedString {
-                    append(fullText)
-                    if (startIndex != -1) {
-                        addStyle(
-                            style = SpanStyle(
-                                color = if (isXPBlocked)
-                                    Color(0xFFFF0000)
-                                else if (uiState.pointsRestants < 0)
-                                    VoyageurColors.ValeurCaracteristique
-                                else
-                                    Color.Black,
-                                fontWeight = FontWeight.Bold
-                            ),
-                            start = startIndex,
-                            end = startIndex + valueStr.length
-                        )
-                    }
-                }
-
-                Text(
-                    text = annotatedText,
-                    fontFamily = FontFamily.Serif,
-                    fontSize = 16.sp,
-                    color = VoyageurColors.NomCaracteristique,
-                    textAlign = TextAlign.End,
-                    maxLines = 1,
-                    softWrap = false
+                BarreDefilement(
+                    state = etatsListes[pagerState.currentPage],
+                    modifier = Modifier.align(Alignment.TopEnd).fillMaxHeight()
                 )
             }
         }
