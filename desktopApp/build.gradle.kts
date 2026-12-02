@@ -24,7 +24,7 @@ compose.desktop {
         mainClass = "com.jb.voyageur.MainKt"
 
         nativeDistributions {
-            targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Exe, TargetFormat.Deb)
+            targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Exe, TargetFormat.Deb, TargetFormat.Rpm)
             packageName = "Voyageur"
             packageVersion = "1.0.0"
             description = "Voyageur"
