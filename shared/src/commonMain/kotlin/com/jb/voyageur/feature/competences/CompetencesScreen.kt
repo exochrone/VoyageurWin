@@ -402,7 +402,8 @@ fun CompetencesContent(
             }
 
             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                Column(modifier = Modifier.fillMaxSize()) {
+                AvecMargeContenu(Modifier.fillMaxSize()) { marge ->
+                    Column(modifier = Modifier.fillMaxSize()) {
                     HorizontalPager(
                         state = pagerState,
                         modifier = Modifier
@@ -425,7 +426,7 @@ fun CompetencesContent(
                                 LazyColumn(
                                     state = etatPour(colonne.famille.name),
                                     modifier = Modifier.weight(1f),
-                                    contentPadding = PaddingValues(start = 0.dp, end = 12.dp, top = 12.dp, bottom = 8.dp)
+                                    contentPadding = PaddingValues(start = marge, end = marge + 12.dp, top = 12.dp, bottom = 8.dp)
                                 ) {
                                     items(colonne.items, key = { 
                                         when(it) {
@@ -499,7 +500,7 @@ fun CompetencesContent(
                                             }
                                         }
                                         .verticalScroll(etatAide, enabled = false)
-                                        .padding(end = 12.dp)
+                                        .padding(start = marge, end = marge + 12.dp)
                                 ) {
                                     if (aideActive != null) {
                                         val estDansCetteColonne = colonne.items.any {
@@ -543,7 +544,7 @@ fun CompetencesContent(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 12.dp)
+                                .padding(horizontal = 16.dp + marge, vertical = 12.dp)
                                 .padding(end = 12.dp),
                             horizontalAlignment = Alignment.End
                         ) {
@@ -596,6 +597,7 @@ fun CompetencesContent(
                     }
                 }
             }
+        }
         }
     }
 }

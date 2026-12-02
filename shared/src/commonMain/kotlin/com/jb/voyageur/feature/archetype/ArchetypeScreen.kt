@@ -90,92 +90,96 @@ fun ArchetypeContent(
     val etatListe = rememberLazyListState()
 
     Box(modifier = Modifier.fillMaxSize()) {
-        Row(modifier = Modifier.fillMaxSize()) {
-            // --- Colonne gauche (Niveaux) ---
-            Column(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .verticalScroll(rememberScrollState())
-                    .padding(top = 8.dp, start = 8.dp, end = 4.dp)
-            ) {
-                Row(
-                    modifier = Modifier.padding(bottom = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(modifier = Modifier.width(18.dp))
-                    Box(modifier = Modifier.width(48.dp), contentAlignment = Alignment.Center) {
-                        Text(
-                            text       = stringResource(Res.string.archetype_niveau),
-                            fontFamily = FontFamily.Serif,
-                            fontSize   = 13.sp,
-                            fontWeight = FontWeight.Bold,
-                            maxLines   = 1,
-                            softWrap   = false,
-                            color      = if (uiState.estComplet) VoyageurColors.NomCaracteristique.copy(alpha = 0.3f) else VoyageurColors.NomCaracteristique
-                        )
-                    }
-                    Box(modifier = Modifier.width(54.dp), contentAlignment = Alignment.Center) {
-                        Text(
-                            text       = "Nombre",
-                            fontFamily = FontFamily.Serif,
-                            fontSize   = 13.sp,
-                            fontWeight = FontWeight.Bold,
-                            maxLines   = 1,
-                            softWrap   = false,
-                            color      = if (uiState.estComplet) VoyageurColors.NomCaracteristique.copy(alpha = 0.3f) else VoyageurColors.NomCaracteristique
-                        )
-                    }
-                }
-                HorizontalDivider(
-                    color = VoyageurColors.NomCaracteristique.copy(alpha = 0.3f),
-                    modifier = Modifier.width(120.dp)
-                )
-
-                uiState.colonneGauche.forEach { item ->
-                    NiveauArchetypeRow(
-                        item = item,
-                        estComplet = uiState.estComplet,
+        AvecMargeContenu(Modifier.fillMaxSize()) { marge ->
+            Box(modifier = Modifier.fillMaxSize()) {
+                Row(modifier = Modifier.fillMaxSize().padding(horizontal = marge)) {
+                    // --- Colonne gauche (Niveaux) ---
+                    Column(
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .verticalScroll(rememberScrollState())
+                            .padding(top = 8.dp, start = 8.dp, end = 4.dp)
                     ) {
-                        if (!uiState.estComplet && (item.restant > 0)) onNiveauSelectionne(item.niveau)
+                        Row(
+                            modifier = Modifier.padding(bottom = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(modifier = Modifier.width(18.dp))
+                            Box(modifier = Modifier.width(48.dp), contentAlignment = Alignment.Center) {
+                                Text(
+                                    text       = stringResource(Res.string.archetype_niveau),
+                                    fontFamily = FontFamily.Serif,
+                                    fontSize   = 13.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines   = 1,
+                                    softWrap   = false,
+                                    color      = if (uiState.estComplet) VoyageurColors.NomCaracteristique.copy(alpha = 0.3f) else VoyageurColors.NomCaracteristique
+                                )
+                            }
+                            Box(modifier = Modifier.width(54.dp), contentAlignment = Alignment.Center) {
+                                Text(
+                                    text       = "Nombre",
+                                    fontFamily = FontFamily.Serif,
+                                    fontSize   = 13.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines   = 1,
+                                    softWrap   = false,
+                                    color      = if (uiState.estComplet) VoyageurColors.NomCaracteristique.copy(alpha = 0.3f) else VoyageurColors.NomCaracteristique
+                                )
+                            }
+                        }
+                        HorizontalDivider(
+                            color = VoyageurColors.NomCaracteristique.copy(alpha = 0.3f),
+                            modifier = Modifier.width(120.dp)
+                        )
+
+                        uiState.colonneGauche.forEach { item ->
+                            NiveauArchetypeRow(
+                                item = item,
+                                estComplet = uiState.estComplet,
+                            ) {
+                                if (!uiState.estComplet && (item.restant > 0)) onNiveauSelectionne(item.niveau)
+                            }
+                        }
+                    }
+
+                    VerticalDivider(
+                        color = VoyageurColors.NomCaracteristique.copy(alpha = 0.2f),
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 16.dp)
+                    )
+
+                    // --- Colonne droite (Compétences) ---
+                    LazyColumn(
+                        state = etatListe,
+                        modifier = Modifier.weight(1f).fillMaxHeight(),
+                        contentPadding = PaddingValues(start = 0.dp, end = 12.dp, top = 8.dp, bottom = 16.dp)
+                    ) {
+                        uiState.colonneDroite.forEach { categorie ->
+                            item(key = "titre_${categorie.titre}") {
+                                Text(
+                                    text = stringResource(categorie.titre),
+                                    fontFamily = getLuminariFontFamily(),
+                                    fontSize = 20.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = VoyageurColors.NomCaracteristique,
+                                    modifier = Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 4.dp)
+                                )
+                                HorizontalDivider(color = VoyageurColors.NomCaracteristique.copy(alpha = 0.2f))
+                            }
+
+                            items(categorie.competences, key = { it.key }) { comp ->
+                                CompetenceArchetypeRow(
+                                    comp = comp,
+                                    estComplet = uiState.estComplet,
+                                    onClick = { onCompetenceTappee(comp.key) }
+                                )
+                            }
+                        }
                     }
                 }
-            }
-
-            VerticalDivider(
-                color = VoyageurColors.NomCaracteristique.copy(alpha = 0.2f),
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 16.dp)
-            )
-
-            // --- Colonne droite (Compétences) ---
-            LazyColumn(
-                state = etatListe,
-                modifier = Modifier.weight(1f).fillMaxHeight(),
-                contentPadding = PaddingValues(start = 0.dp, end = 12.dp, top = 8.dp, bottom = 16.dp)
-            ) {
-                uiState.colonneDroite.forEach { categorie ->
-                    item(key = "titre_${categorie.titre}") {
-                        Text(
-                            text = stringResource(categorie.titre),
-                            fontFamily = getLuminariFontFamily(),
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = VoyageurColors.NomCaracteristique,
-                            modifier = Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 4.dp)
-                        )
-                        HorizontalDivider(color = VoyageurColors.NomCaracteristique.copy(alpha = 0.2f))
-                    }
-
-                    items(categorie.competences, key = { it.key }) { comp ->
-                        CompetenceArchetypeRow(
-                            comp = comp,
-                            estComplet = uiState.estComplet,
-                            onClick = { onCompetenceTappee(comp.key) }
-                        )
-                    }
-                }
+                BarreDefilement(etatListe, Modifier.align(Alignment.TopEnd).fillMaxHeight())
             }
         }
-        BarreDefilement(etatListe, Modifier.align(Alignment.TopEnd).fillMaxHeight())
     }
 }
 

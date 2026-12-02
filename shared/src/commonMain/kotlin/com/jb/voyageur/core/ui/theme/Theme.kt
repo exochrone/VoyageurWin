@@ -19,6 +19,8 @@ import voyageur.shared.generated.resources.Res
 import voyageur.shared.generated.resources.fond
 import com.jb.voyageur.core.ui.composable.LocalBackgroundImageUri
 
+val LargeurMaxContenu = 640.dp
+
 data class VoyageurMargins(
     val horizontal: Dp,
     val vertical: Dp

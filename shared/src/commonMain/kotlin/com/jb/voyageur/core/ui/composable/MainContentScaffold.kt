@@ -7,9 +7,7 @@ import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.jb.voyageur.core.ui.navigation.EcranCreation
 import com.jb.voyageur.core.ui.navigation.SequenceEcrans
 import com.jb.voyageur.core.ui.theme.LocalVoyageurMargins
@@ -61,11 +59,6 @@ fun MainContentScaffold(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .then(
-                    if (isCompact) Modifier.widthIn(max = 800.dp)
-                    else Modifier.fillMaxWidth()
-                )
-                .align(Alignment.TopCenter)
         ) {
             BarreNavigationEcran(
                 titre = titre,

@@ -159,7 +159,8 @@ fun SortsContent(
             }
 
             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                Column(modifier = Modifier.fillMaxSize()) {
+                AvecMargeContenu(Modifier.fillMaxSize()) { marge ->
+                    Column(modifier = Modifier.fillMaxSize()) {
                     HorizontalPager(
                         state = pagerState,
                         modifier = Modifier.weight(1f).clipToBounds().padding(top = 16.dp),
@@ -171,7 +172,7 @@ fun SortsContent(
                             LazyColumn(
                                 state = etatPour(cle),
                                 modifier = Modifier.fillMaxSize(),
-                                contentPadding = PaddingValues(end = 12.dp)
+                                contentPadding = PaddingValues(start = marge, end = marge + 12.dp)
                             ) {
                                 if (col.isConnu) {
                                     val grouped = col.sorts.groupBy { it.voie }
@@ -244,7 +245,7 @@ fun SortsContent(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp).padding(end = 12.dp),
+                            modifier = Modifier.padding(horizontal = 16.dp + marge, vertical = 12.dp).padding(end = 12.dp),
                             horizontalAlignment = Alignment.End
                         ) {
                             Text(
@@ -267,6 +268,7 @@ fun SortsContent(
                 }
             }
         }
+    }
     }
 
     sortSelectionne?.let { sort ->

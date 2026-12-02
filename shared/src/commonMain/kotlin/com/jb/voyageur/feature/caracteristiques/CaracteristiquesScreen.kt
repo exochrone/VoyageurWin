@@ -126,35 +126,38 @@ fun CaracteristiquesContent(
     onDemanderAide: (ChampAffichage) -> Unit,
     onFermerAide: () -> Unit
 ) {
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .widthIn(max = 1200.dp)
-    ) {
-        CaracteristiquesListe(
-            uiState = uiState,
-            aideActive = aideActive,
-            provider = provider,
-            windowWidthSizeClass = windowWidthSizeClass,
-            modifier = Modifier.fillMaxSize(),
-            onCaracteristiqueChange = onCaracteristiqueChange,
-            onBeauteChange = onBeauteChange,
-            onDescriptionChange = onDescriptionChange,
-            onPoidsSaisi = onPoidsSaisi,
-            onTailleCmSaisie = onTailleCmSaisie,
-            onHeureNaissanceChange = onHeureNaissanceChange,
-            onLateraliteChange = onLateraliteChange,
-            onDemanderAide = onDemanderAide,
-            onFermerAide = onFermerAide
-        )
+    AvecMargeContenu(
+        modifier = modifier.fillMaxSize()
+    ) { marge ->
+        Box(
+            modifier = Modifier.fillMaxSize()
+        ) {
+            CaracteristiquesListe(
+                uiState = uiState,
+                aideActive = aideActive,
+                provider = provider,
+                windowWidthSizeClass = windowWidthSizeClass,
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = marge),
+                onCaracteristiqueChange = onCaracteristiqueChange,
+                onBeauteChange = onBeauteChange,
+                onDescriptionChange = onDescriptionChange,
+                onPoidsSaisi = onPoidsSaisi,
+                onTailleCmSaisie = onTailleCmSaisie,
+                onHeureNaissanceChange = onHeureNaissanceChange,
+                onLateraliteChange = onLateraliteChange,
+                onDemanderAide = onDemanderAide,
+                onFermerAide = onFermerAide
+            )
 
-        if (windowWidthSizeClass == WindowWidthSizeClass.Compact) {
-            aideActive?.let { champ ->
-                AideBottomSheet(
-                    champAide = champ,
-                    provider = provider,
-                    onDismiss = onFermerAide
-                )
+            if (windowWidthSizeClass == WindowWidthSizeClass.Compact) {
+                aideActive?.let { champ ->
+                    AideBottomSheet(
+                        champAide = champ,
+                        provider = provider,
+                        onDismiss = onFermerAide
+                    )
+                }
             }
         }
     }
@@ -168,6 +171,7 @@ fun CaracteristiquesListe(
     provider: AideCaracteristiqueProvider,
     windowWidthSizeClass: WindowWidthSizeClass,
     modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(0.dp),
     onCaracteristiqueChange: (ChampCaracteristique, Int) -> Unit,
     onBeauteChange: (Int) -> Unit,
     onDescriptionChange: (ChampDescription, String) -> Unit,
@@ -181,7 +185,10 @@ fun CaracteristiquesListe(
     var highlightedChamps by remember { mutableStateOf(setOf<ChampAffichage>()) }
     var highlightPointsRestants by remember { mutableStateOf(false) }
 
-    LazyColumn(modifier = modifier) {
+    LazyColumn(
+        modifier = modifier,
+        contentPadding = contentPadding
+    ) {
         item {
             SectionDescription(
                 uiState = uiState,
