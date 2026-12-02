@@ -29,7 +29,7 @@ val LocalVoyageurMargins = staticCompositionLocalOf {
 }
 
 val LocalWindowWidthSizeClass = staticCompositionLocalOf {
-    WindowWidthSizeClass.Compact
+    WindowWidthSizeClass.Expanded
 }
 
 private val DarkColorScheme = darkColorScheme(
@@ -57,18 +57,11 @@ fun VoyageurTheme(
         surfaceVariant = colorScheme.surfaceVariant.copy(alpha = 0.7f),
     )
 
-    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val width = maxWidth
-        // Breakpoints standards : Compact < 600dp (Phones), Medium 600-840dp, Expanded > 840dp
-        val windowSizeClass = when {
-            width < 600.dp -> WindowWidthSizeClass.Compact
-            else -> WindowWidthSizeClass.Expanded
-        }
-
+    Box(modifier = Modifier.fillMaxSize()) {
         CompositionLocalProvider(
             LocalBackgroundImageUri provides "default",
             LocalVoyageurMargins provides VoyageurMargins(horizontal = 0.dp, vertical = 0.dp),
-            LocalWindowWidthSizeClass provides windowSizeClass
+            LocalWindowWidthSizeClass provides WindowWidthSizeClass.Expanded
         ) {
             MaterialTheme(
                 colorScheme = colorScheme,

@@ -66,7 +66,7 @@ class CompetencesViewModel(
 
             if (niveauCible > currentNiveau) {
                 val coutNiveauSuivant = CoutCompetence.coutUnNiveau(niveauCible)
-                if (coutNiveauSuivant > calculPointsRestants(voyageur)) {
+                if (coutNiveauSuivant > voyageur.calculerPointsRestantsCompetences()) {
                     _isXPBlocked.value = true
                     return@launch
                 }
@@ -133,7 +133,7 @@ class CompetencesViewModel(
 
             if (niveauCible > currentNiveau) {
                 val coutNiveauSuivant = CoutCompetence.coutUnNiveau(niveauCible)
-                if (coutNiveauSuivant > calculPointsRestants(voyageur)) {
+                if (coutNiveauSuivant > voyageur.calculerPointsRestantsCompetences()) {
                     _isXPBlocked.value = true
                     return@launch
                 }
@@ -161,7 +161,7 @@ class CompetencesViewModel(
             if (niveauCible > currentNiveau) {
                 val multi = voyageur.draconic.multiplicateurPour(voie)
                 val coutNiveauSuivant = CoutCompetence.coutUnNiveau(niveauCible) * multi
-                if (coutNiveauSuivant > calculPointsRestants(voyageur)) {
+                if (coutNiveauSuivant > voyageur.calculerPointsRestantsCompetences()) {
                     _isXPBlocked.value = true
                     return@launch
                 }
@@ -200,7 +200,7 @@ class CompetencesViewModel(
     }
 
     private fun Voyageur.toCompetencesUiState(): CompetencesUiState.Success {
-        val pointsRestants = calculPointsRestants(this)
+        val pointsRestants = calculerPointsRestantsCompetences()
         val pointsSorts = sorts.sumOf { it.coutPaye }
         val colonnes = buildColonnes(this)
         return CompetencesUiState.Success(
@@ -212,26 +212,6 @@ class CompetencesViewModel(
             archetypeEstComplet = archetype.estComplet(),
             niveauxArchetype = archetype.niveaux
         )
-    }
-
-    private fun calculPointsRestants(voyageur: Voyageur): Int {
-        val pointsDraconic = voyageur.draconic.pointsTotal()
-        
-        val pointsCompetences = voyageur.competences.entries.sumOf { (key, niveau) ->
-            val famille = if (key.startsWith("CUSTOM:")) {
-                val familleName = key.split(":")[1]
-                FamilleCompetence.valueOf(familleName)
-            } else {
-                CatalogueCompetences.toutes.find { it.nom == key }?.famille ?: return@sumOf 0
-            }
-            CoutCompetence.coutCumule(famille.base, niveau)
-        }
-
-        val pointsTroncs = voyageur.troncCorps.coutTotal() + voyageur.troncArmes.coutTotal()
-        
-        val pointsSorts = voyageur.sorts.sumOf { it.coutPaye }
-
-        return 3000 - pointsDraconic - pointsCompetences - pointsTroncs - pointsSorts
     }
 
     private fun buildColonnes(voyageur: Voyageur): List<ColonneCompetences> {

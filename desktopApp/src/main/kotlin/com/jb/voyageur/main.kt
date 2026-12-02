@@ -14,16 +14,17 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 
 fun main() {
     val prefs = Preferences.userRoot().node("com/jb/voyageur/window")
-    val savedWidth = prefs.getInt("width", 650)
+    val savedWidth = prefs.getInt("width", 800)
     val savedHeight = prefs.getInt("height", 800)
 
     initKoin()
     application {
         val windowState = rememberWindowState(size = DpSize(savedWidth.dp, savedHeight.dp))
         
+        // TEMPORAIRE : affichage de la taille pour calibrer la taille minimale.
         Window(
             onCloseRequest = ::exitApplication,
-            title = "Voyageur",
+            title = "Voyageur - ${windowState.size.width.value.toInt()} x ${windowState.size.height.value.toInt()}",
             state = windowState,
             icon = painterResource("icon.png")
         ) {

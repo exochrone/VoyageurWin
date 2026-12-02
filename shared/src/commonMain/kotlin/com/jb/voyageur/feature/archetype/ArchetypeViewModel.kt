@@ -100,7 +100,7 @@ class ArchetypeViewModel(
                 modifierArchetypeUseCase(voyageurId, keyCompetence, niveauAAttribuer)
 
                 val voyageurMaj = voyageurRepository.charger(voyageurId) ?: return@launch
-                val restants = calcQuantitesRestantes(voyageurMaj.archetype)
+                val restants = voyageurMaj.archetype.calculerQuantitesRestantes()
                 if ((restants[niveauAAttribuer] ?: 0) <= 0) {
                     val plusBas = restants.entries
                         .filter { it.key < niveauAAttribuer && it.value > 0 }
@@ -116,7 +116,7 @@ class ArchetypeViewModel(
     }
 
     private fun Voyageur.toArchetypeUiState(niveauSelectionne: Int): ArchetypeUiState.Success {
-        val quantitesRestantes = calcQuantitesRestantes(archetype)
+        val quantitesRestantes = archetype.calculerQuantitesRestantes()
         val estComplet         = archetype.estComplet()
 
         val customSkillsByFamily = competences.keys
@@ -204,18 +204,6 @@ private fun getNiveaux(voyageur: Voyageur, key: String): Pair<Int, Int> {
 }
 
 private fun getNiveauActuel(voyageur: Voyageur, key: String): Int = getNiveaux(voyageur, key).second
-
-private fun calcQuantitesRestantes(archetype: Archetype): Map<Int, Int> {
-    val utilises = archetype.niveaux.values
-        .groupingBy { it }
-        .eachCount()
-
-    return Archetype.NIVEAUX_DISPONIBLES
-        .filterKeys { it > 0 }
-        .mapValues { (niveau, total) ->
-            (total - (utilises[niveau] ?: 0)).coerceAtLeast(0)
-        }
-}
 
 sealed interface ArchetypeUiState {
     data object Loading : ArchetypeUiState

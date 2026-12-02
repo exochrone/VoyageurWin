@@ -106,7 +106,7 @@ class ExportVoyageurTxtUseCase(
             "Endurance" to caracs.endurance.toString(),
             "SUST" to caracs.sustentation.toString(),
             "SC" to caracs.seuilConstitution.toString(),
-            "Encombrement" to "%.1f".format(caracs.encombrement),
+            "Encombrement" to "%.1f".format(caracs.encombrement).replace('.', ','),
             "+Dom" to bonusDomStr
         )
         secList.forEach { (k, valStr) ->
@@ -116,6 +116,8 @@ class ExportVoyageurTxtUseCase(
         // 3. COMPÉTENCES
         section("COMPÉTENCES")
         FamilleCompetence.entries.forEach { famille ->
+            if (famille == FamilleCompetence.DRACONIC && !v.hautRevant) return@forEach
+
             val compList = CatalogueCompetences.parFamille[famille] ?: emptyList()
             val isCombatOrTir = famille == FamilleCompetence.COMBAT_MELEE || famille == FamilleCompetence.TIR_LANCER
 
@@ -245,7 +247,8 @@ class ExportVoyageurTxtUseCase(
             sb.append("Aucun niveau d'archétype attribué.\n")
         } else {
             v.archetype.niveaux.entries.sortedByDescending { it.value }.forEach { (nomComp, niv) ->
-                sb.append(String.format("%-30s  +%d\n", nomComp, niv))
+                val nomAffiche = if (nomComp.startsWith("CUSTOM:")) nomComp.substringAfterLast(":") else nomComp
+                sb.append(String.format("%-30s  +%d\n", nomAffiche, niv))
             }
         }
 

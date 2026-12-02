@@ -28,7 +28,7 @@ data class Voyageur(
         nom = "TroncArmes",
         membres = listOf(
             "Épée à une main", "Épée à deux mains",
-            "Hache à une main", "Hache à two mains", // wait, "Hache à deux mains"
+            "Hache à une main", "Hache à deux mains",
             "Masse à une main", "Masse à deux mains",
             "Lance"
         ),

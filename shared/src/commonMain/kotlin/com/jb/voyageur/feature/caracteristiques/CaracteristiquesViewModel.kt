@@ -205,7 +205,6 @@ data class ConfirmationHautRevant(
 )
 
 private fun Voyageur.toCaracteristiquesUiState(): CaracteristiquesUiState.Success {
-    val pointsBeaute = (beaute - 10).coerceAtLeast(0)
     return CaracteristiquesUiState.Success(
         nom = nom,
         sexe = sexe,
@@ -221,7 +220,7 @@ private fun Voyageur.toCaracteristiquesUiState(): CaracteristiquesUiState.Succes
         beaute = beaute,
         hautRevant = hautRevant,
         aDesSortsAccessibles = aDesSortsAccessibles,
-        pointsRestants = 160 - caracteristiques.pointsTotal - pointsBeaute,
+        pointsRestants = pointsRestantsCaracteristiques,
         derobee = caracteristiques.derobee,
         melee = caracteristiques.melee,
         tir = caracteristiques.tir,
