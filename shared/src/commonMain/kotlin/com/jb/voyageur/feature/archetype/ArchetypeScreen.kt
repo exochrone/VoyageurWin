@@ -92,7 +92,7 @@ fun ArchetypeContent(
     Box(modifier = Modifier.fillMaxSize()) {
         AvecMargeContenu(Modifier.fillMaxSize()) { marge ->
             Box(modifier = Modifier.fillMaxSize()) {
-                Row(modifier = Modifier.fillMaxSize().padding(horizontal = marge)) {
+                Row(modifier = Modifier.fillMaxSize().padding(start = marge)) {
                     // --- Colonne gauche (Niveaux) ---
                     Column(
                         modifier = Modifier
@@ -152,7 +152,7 @@ fun ArchetypeContent(
                     LazyColumn(
                         state = etatListe,
                         modifier = Modifier.weight(1f).fillMaxHeight(),
-                        contentPadding = PaddingValues(start = 0.dp, end = 12.dp, top = 8.dp, bottom = 16.dp)
+                        contentPadding = PaddingValues(start = 0.dp, end = marge + 12.dp, top = 8.dp, bottom = 16.dp)
                     ) {
                         uiState.colonneDroite.forEach { categorie ->
                             item(key = "titre_${categorie.titre}") {
