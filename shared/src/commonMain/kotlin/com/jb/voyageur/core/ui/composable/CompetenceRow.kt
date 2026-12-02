@@ -41,6 +41,7 @@ fun CompetenceRow(
     isCustom: Boolean = false,
     onVerrouilleClick: () -> Unit = {},
     onCustomNameClick: () -> Unit = {},
+    niveauArchetypeAtteint: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val haptic = rememberVoyageurHapticFeedback()
@@ -83,7 +84,7 @@ fun CompetenceRow(
         }
     }
 
-    val scoreDisplay = if (niveauActuel > 0) "+$niveauActuel" else niveauActuel.toString()
+    val scoreDisplay = (if (niveauActuel > 0) "+$niveauActuel" else niveauActuel.toString()) + if (niveauArchetypeAtteint) "*" else ""
 
     Row(
         modifier = modifier.fillMaxWidth(),

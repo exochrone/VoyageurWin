@@ -14,12 +14,25 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 
 fun main() {
     val prefs = Preferences.userRoot().node("com/jb/voyageur/window")
-    val savedWidth = maxOf(600, prefs.getInt("width", 800))
-    val savedHeight = maxOf(768, prefs.getInt("height", 800))
+    val savedWidthPref = prefs.getInt("width", -1)
+    val savedHeightPref = prefs.getInt("height", -1)
+
+    val hauteurEcran = java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().maximumWindowBounds.height
+
+    val largeur: Int
+    val hauteur: Int
+
+    if (savedWidthPref == -1 || savedHeightPref == -1) {
+        largeur = 600
+        hauteur = minOf(915, hauteurEcran).coerceAtLeast(768)
+    } else {
+        largeur = maxOf(600, savedWidthPref)
+        hauteur = minOf(savedHeightPref, hauteurEcran).coerceAtLeast(768)
+    }
 
     initKoin()
     application {
-        val windowState = rememberWindowState(size = DpSize(savedWidth.dp, savedHeight.dp))
+        val windowState = rememberWindowState(size = DpSize(largeur.dp, hauteur.dp))
         
         Window(
             onCloseRequest = ::exitApplication,

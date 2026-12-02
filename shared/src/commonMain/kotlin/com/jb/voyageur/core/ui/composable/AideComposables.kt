@@ -15,6 +15,7 @@ import com.jb.voyageur.core.ui.theme.VoyageurColors
 fun InfoAideContent(
     titre: String,
     description: String,
+    mentions: List<String> = emptyList(),
     modifier: Modifier = Modifier
 ) {
     Column(modifier.padding(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 8.dp)) {
@@ -35,6 +36,16 @@ fun InfoAideContent(
                 color = Color.Black
             )
         }
+        mentions.forEach { mention ->
+            Text(
+                text = mention,
+                fontFamily = FontFamily.SansSerif,
+                fontSize = 13.sp,
+                lineHeight = 18.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.Black
+            )
+        }
     }
 }
 
@@ -43,6 +54,7 @@ fun InfoAideContent(
 fun AideBottomSheet(
     titre: String,
     description: String,
+    mentions: List<String> = emptyList(),
     onDismiss: () -> Unit
 ) {
     val sheetState = rememberModalBottomSheetState()
@@ -51,7 +63,7 @@ fun AideBottomSheet(
         sheetState = sheetState,
         containerColor = VoyageurColors.DialogBackground
     ) {
-        InfoAideContent(titre = titre, description = description)
+        InfoAideContent(titre = titre, description = description, mentions = mentions)
         Spacer(Modifier.height(32.dp))
     }
 }

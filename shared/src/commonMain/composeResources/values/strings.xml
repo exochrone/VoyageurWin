@@ -114,7 +114,7 @@
     <string name="aide_encombrement_titre">Encombrement</string>
     <string name="aide_encombrement_desc">Texte aide caractéristique Encombrement</string>
     <string name="aide_fatigue_titre">Fatigue</string>
-    <string name="aide_fatigue_desc">La fatigue est un attribut secondaire déterminé par l\'Endurance. Elle est représentée par 6 valeurs dont la somme égale l\'Endurance.</string>
+    <string name="aide_fatigue_desc">La fatigue est un attribut secondaire déterminé par l'Endurance. Elle est représentée par 6 valeurs dont la somme égale l'Endurance.</string>
     <string name="aide_generique_titre">Aide</string>
     <string name="aide_generique_desc">Aucune aide disponible pour cet élément.</string>
 
@@ -202,7 +202,7 @@
     <string name="sorts_total">Total : %1$d points</string>
     <string name="sorts_rembourser">Rembourser</string>
     <string name="sorts_acheter">Acheter</string>
-    <string name="sorts_voie_verrouillee">Un ou plusieurs sorts sont connus dans cette voie, le niveau n\'est plus modifiable.</string>
+    <string name="sorts_voie_verrouillee">Un ou plusieurs sorts sont connus dans cette voie, le niveau n'est plus modifiable.</string>
 
     <string name="archetype_erreur_niveau_insuffisant">Le niveau d\'archétype sélectionné (%1$s) n\'est pas assez grand pour %2$s (%3$s).</string>
     <string name="archetype_erreur_cloture_impossible">Impossible de terminer l’archétype : la compétence « %1$s » est à %2$s sur votre fiche et n’a pas reçu de niveau d’archétype. Elle recevrait 0 par défaut, ce qui est insuffisant. Attribuez-lui d’abord un niveau (sélectionnez %2$s ou plus dans la colonne de gauche).</string>
@@ -214,10 +214,10 @@
     <string name="competences_custom_renommer">Renommer</string>
     <string name="competences_custom_supprimer">Supprimer</string>
     <string name="competences_creer_impossible_titre">Création impossible</string>
-    <string name="competences_creer_impossible_msg">L\'archétype est terminé : impossible de créer une compétence.</string>
+    <string name="competences_creer_impossible_msg">L'archétype est terminé : impossible de créer une compétence.</string>
 
     <string name="competences_modif_impossible_titre">Modification impossible</string>
-    <string name="pdf_export_erreur_titre">Erreur d\'export PDF</string>
+    <string name="pdf_export_erreur_titre">Erreur d'export PDF</string>
 
     <string name="equipement_possede_titre">Équipement possédé</string>
     <string name="equipement_aucun_objet">Aucun objet acheté</string>

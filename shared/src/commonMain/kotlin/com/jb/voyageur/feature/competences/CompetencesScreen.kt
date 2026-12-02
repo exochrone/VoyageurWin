@@ -2,6 +2,7 @@ package com.jb.voyageur.feature.competences
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -27,6 +28,8 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalDensity
+import com.jb.voyageur.core.ui.util.onDesktopScroll
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.buildAnnotatedString
@@ -163,17 +166,18 @@ fun CompetencesScreen(
                             .filterIsInstance<CompetenceUiItem.Individuelle>()
                             .find { (it.customKey ?: it.competence.nom) == nom }
                             
-                        var finalDescription = aide.description
+                        val mentions = mutableListOf<String>()
                         if (item != null && niveauArchetype != null && item.niveauActuel == niveauArchetype) {
-                            finalDescription += "\nNiveau d'archétype atteint"
+                            mentions.add("* Niveau d'archétype atteint")
                         }
                         if (item?.estVerrouilleParSorts == true && item?.competence?.famille == FamilleCompetence.DRACONIC) {
-                            finalDescription += "\n" + stringResource(Res.string.sorts_voie_verrouillee)
+                            mentions.add(stringResource(Res.string.sorts_voie_verrouillee))
                         }
 
                         AideBottomSheet(
                             titre = aide.titre,
-                            description = finalDescription,
+                            description = aide.description,
+                            mentions = mentions,
                             onDismiss = viewModel::onFermerAide
                         )
                     }
@@ -408,6 +412,14 @@ fun CompetencesContent(
                         verticalAlignment = Alignment.Top
                     ) { page ->
                         val colonne = uiState.colonnes[page]
+                        val etatAide = rememberScrollState()
+                        val scope = rememberCoroutineScope()
+                        val pasMolette = with(LocalDensity.current) { 48.dp.toPx() }
+
+                        LaunchedEffect(aideActive) {
+                            etatAide.scrollTo(0)
+                        }
+
                         Box(modifier = Modifier.fillMaxSize()) {
                             Column(modifier = Modifier.fillMaxSize()) {
                                 LazyColumn(
@@ -458,6 +470,7 @@ fun CompetencesContent(
                                                         }
                                                         if (voie != null) onDraconicChange(voie, item.niveauActuel)
                                                     },
+                                                    niveauArchetypeAtteint = uiState.niveauxArchetype[item.customKey ?: item.competence.nom]?.let { it == item.niveauActuel } == true,
                                                     modifier = Modifier.padding(vertical = 2.dp)
                                                 )
                                             }
@@ -477,7 +490,15 @@ fun CompetencesContent(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .height(125.dp)
-                                        .verticalScroll(rememberScrollState())
+                                        .onDesktopScroll { delta ->
+                                            val distance = delta * pasMolette
+                                            scope.launch {
+                                                val aidePeutDefiler = (distance > 0 && etatAide.value < etatAide.maxValue) || (distance < 0 && etatAide.value > 0)
+                                                if (aidePeutDefiler) etatAide.scrollBy(distance)
+                                                else etatPour(colonne.famille.name).scrollBy(distance)
+                                            }
+                                        }
+                                        .verticalScroll(etatAide, enabled = false)
                                         .padding(end = 12.dp)
                                 ) {
                                     if (aideActive != null) {
@@ -489,20 +510,20 @@ fun CompetencesContent(
                                         }
                                         if (estDansCetteColonne) {
                                             val aide = viewModel.aideCompetenceProvider.pour(aideActive)
-                                            var finalDescription = aide.description
                                             val item = uiState.colonnes.flatMap { it.items }
                                                 .filterIsInstance<CompetenceUiItem.Individuelle>()
                                                 .find { (it.customKey ?: it.competence.nom) == aideActive }
                                             val niveauArchetype = uiState.niveauxArchetype[aideActive]
                                                 
+                                            val mentions = mutableListOf<String>()
                                             if (item != null && niveauArchetype != null && item.niveauActuel == niveauArchetype) {
-                                                finalDescription += "\nNiveau d'archétype atteint"
+                                                mentions.add("* Niveau d'archétype atteint")
                                             }
                                             if (item?.estVerrouilleParSorts == true && item?.competence?.famille == FamilleCompetence.DRACONIC) {
-                                                finalDescription += "\n" + stringResource(Res.string.sorts_voie_verrouillee)
+                                                mentions.add(stringResource(Res.string.sorts_voie_verrouillee))
                                             }
 
-                                            InfoAideContent(titre = aide.titre, description = finalDescription)
+                                            InfoAideContent(titre = aide.titre, description = aide.description, mentions = mentions)
                                         }
                                     }
                                 }
