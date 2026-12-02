@@ -27,9 +27,26 @@ compose.desktop {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Exe, TargetFormat.Deb, TargetFormat.Rpm)
             packageName = "Voyageur"
             packageVersion = "1.0.0"
-            description = "Voyageur"
+            description = "Création de personnage pour Rêve de Dragon"
+            vendor = "Julien"
             copyright = "© 2026 Julien"
-            
+            modules("java.instrument", "java.prefs", "java.desktop", "java.xml.crypto", "jdk.unsupported")
+
+            linux {
+                iconFile.set(project.file("src/main/resources/icon.png"))
+                shortcut = true
+                menuGroup = "Games"
+                packageName = "voyageur"
+                debMaintainer = "voyageur@3d6.fr"
+                appCategory = "Game"
+                rpmLicenseType = "Proprietary"
+            }
+
+            macOS {
+                bundleID = "com.jb.voyageur"
+                dockName = "Voyageur"
+            }
+
             windows {
                 shortcut = true
                 menu = true
