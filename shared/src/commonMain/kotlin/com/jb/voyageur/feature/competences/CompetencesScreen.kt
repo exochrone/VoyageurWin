@@ -4,6 +4,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
@@ -344,7 +345,8 @@ fun CompetencesContent(
     onAddCustom: (FamilleCompetence, Int) -> Unit,
     onManageCustom: (CompetenceUiItem.Individuelle) -> Unit
 ) {
-    val etatsListes = List(uiState.colonnes.size) { rememberLazyListState() }
+    val etatsListes = remember { mutableMapOf<String, LazyListState>() }
+    fun etatPour(cle: String) = etatsListes.getOrPut(cle) { LazyListState() }
     val pagerState = rememberPagerState { uiState.colonnes.size }
     val scope = rememberCoroutineScope()
     val widthSizeClass = LocalWindowWidthSizeClass.current
@@ -406,7 +408,7 @@ fun CompetencesContent(
                         val colonne = uiState.colonnes[page]
                         Column(modifier = Modifier.fillMaxSize()) {
                             LazyColumn(
-                                state = etatsListes[page],
+                                state = etatPour(colonne.famille.name),
                                 modifier = Modifier.weight(1f),
                                 contentPadding = PaddingValues(start = 0.dp, end = 12.dp, top = 12.dp, bottom = 8.dp)
                             ) {
@@ -564,10 +566,13 @@ fun CompetencesContent(
                         }
                     }
                 }
-                BarreDefilement(
-                    state = etatsListes[pagerState.currentPage],
-                    modifier = Modifier.align(Alignment.TopEnd).fillMaxHeight()
-                )
+                val colonneCourante = uiState.colonnes.getOrNull(pagerState.currentPage)
+                if (colonneCourante != null) {
+                    BarreDefilement(
+                        state = etatPour(colonneCourante.famille.name),
+                        modifier = Modifier.align(Alignment.TopEnd).fillMaxHeight()
+                    )
+                }
             }
         }
     }

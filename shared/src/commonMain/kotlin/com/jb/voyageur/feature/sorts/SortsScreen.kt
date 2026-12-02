@@ -4,6 +4,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.HorizontalPager
@@ -93,7 +94,9 @@ fun SortsContent(
     val colonnesAffichees = remember(state.colonnes) {
         state.colonnes.filter { !it.isConnu || it.sorts.isNotEmpty() }
     }
-    val etatsListes = List(colonnesAffichees.size) { rememberLazyListState() }
+    val etatsListes = remember { mutableMapOf<String, LazyListState>() }
+    fun etatPour(cle: String) = etatsListes.getOrPut(cle) { LazyListState() }
+
     val aDesSorts = state.colonnes.any { it.isConnu && it.sorts.isNotEmpty() }
     
     val pagerState = rememberPagerState { colonnesAffichees.size }
@@ -155,107 +158,115 @@ fun SortsContent(
             }
 
             Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                HorizontalPager(
-                    state = pagerState,
-                    modifier = Modifier.fillMaxSize().padding(top = 16.dp),
-                    verticalAlignment = Alignment.Top
-                ) { page ->
-                    val col = colonnesAffichees[page]
-                    LazyColumn(
-                        state = etatsListes[page],
-                        modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(end = 12.dp)
-                    ) {
-                        if (col.isConnu) {
-                            val grouped = col.sorts.groupBy { it.voie }
-                            grouped.forEach { (voie, sortsDansVoie) ->
-                                item(key = "header_${voie.name}") {
-                                    Surface(
-                                        color = VoyageurColors.NomCaracteristique.copy(alpha = 0.05f),
-                                        modifier = Modifier.fillMaxWidth()
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 4.dp),
-                                            horizontalArrangement = Arrangement.SpaceBetween,
-                                            verticalAlignment = Alignment.CenterVertically
+                Column(modifier = Modifier.fillMaxSize()) {
+                    HorizontalPager(
+                        state = pagerState,
+                        modifier = Modifier.weight(1f).padding(top = 16.dp),
+                        verticalAlignment = Alignment.Top
+                    ) { page ->
+                        val col = colonnesAffichees[page]
+                        val cle = if (col.isConnu) "connu" else (col.voie?.name ?: col.titre)
+                        LazyColumn(
+                            state = etatPour(cle),
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(end = 12.dp)
+                        ) {
+                            if (col.isConnu) {
+                                val grouped = col.sorts.groupBy { it.voie }
+                                grouped.forEach { (voie, sortsDansVoie) ->
+                                    item(key = "header_${voie.name}") {
+                                        Surface(
+                                            color = VoyageurColors.NomCaracteristique.copy(alpha = 0.05f),
+                                            modifier = Modifier.fillMaxWidth()
                                         ) {
-                                            Text(
-                                                text = voie.name.lowercase().replaceFirstChar { it.uppercase() },
-                                                fontFamily = getLuminariFontFamily(),
-                                                fontSize = 18.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = Color.Black
-                                            )
-                                            val points = state.pointsParVoie[voie] ?: 0
-                                            Text(
-                                                text = "($points)",
-                                                fontFamily = FontFamily.Serif,
-                                                fontSize = 16.sp,
-                                                fontWeight = FontWeight.Bold,
-                                                color = Color.Black
-                                            )
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 4.dp),
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.CenterVertically
+                                            ) {
+                                                Text(
+                                                    text = voie.name.lowercase().replaceFirstChar { it.uppercase() },
+                                                    fontFamily = getLuminariFontFamily(),
+                                                    fontSize = 18.sp,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = Color.Black
+                                                )
+                                                val points = state.pointsParVoie[voie] ?: 0
+                                                Text(
+                                                    text = "($points)",
+                                                    fontFamily = FontFamily.Serif,
+                                                    fontSize = 16.sp,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = Color.Black
+                                                )
+                                            }
                                         }
                                     }
+                                    items(sortsDansVoie, key = { it.nom + it.voie.name }) { sort ->
+                                        SpellRow(
+                                            sort = sort,
+                                            estAchete = true,
+                                            niveauDraconic = state.niveauxDraconic[sort.voie] ?: -11,
+                                            isConnuColumn = true,
+                                            onClick = { sortSelectionne = sort }
+                                        )
+                                        HorizontalDivider(color = VoyageurColors.NomCaracteristique.copy(alpha = 0.06f))
+                                    }
                                 }
-                                items(sortsDansVoie, key = { it.nom + it.voie.name }) { sort ->
+                            } else {
+                                items(col.sorts, key = { it.nom + it.voie.name }) { sort ->
+                                    val estAchete = (sort.nom to sort.voie) in state.sortsAchetes
+                                    val niveauDraconic = state.niveauxDraconic[sort.voie] ?: -11
+                                    
                                     SpellRow(
                                         sort = sort,
-                                        estAchete = true,
-                                        niveauDraconic = state.niveauxDraconic[sort.voie] ?: -11,
-                                        isConnuColumn = true,
+                                        estAchete = estAchete,
+                                        niveauDraconic = niveauDraconic,
+                                        isConnuColumn = false,
                                         onClick = { sortSelectionne = sort }
                                     )
                                     HorizontalDivider(color = VoyageurColors.NomCaracteristique.copy(alpha = 0.06f))
                                 }
                             }
-                        } else {
-                            items(col.sorts, key = { it.nom + it.voie.name }) { sort ->
-                                val estAchete = (sort.nom to sort.voie) in state.sortsAchetes
-                                val niveauDraconic = state.niveauxDraconic[sort.voie] ?: -11
-                                
-                                SpellRow(
-                                    sort = sort,
-                                    estAchete = estAchete,
-                                    niveauDraconic = niveauDraconic,
-                                    isConnuColumn = false,
-                                    onClick = { sortSelectionne = sort }
-                                )
-                                HorizontalDivider(color = VoyageurColors.NomCaracteristique.copy(alpha = 0.06f))
-                            }
+                        }
+                    }
+
+                    Surface(
+                        color = VoyageurColors.ParcheminBase.copy(alpha = 0.3f),
+                        shadowElevation = 0.dp,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp).padding(end = 12.dp),
+                            horizontalAlignment = Alignment.End
+                        ) {
+                            Text(
+                                text = stringResource(Res.string.sorts_points_sorts, state.pointsSortsUtilises),
+                                fontFamily = FontFamily.Serif,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = VoyageurColors.NomCaracteristique,
+                                textAlign = TextAlign.End
+                            )
+                            Text(
+                                text = stringResource(Res.string.sorts_points_restants, state.pointsRestantsGlobal),
+                                fontFamily = FontFamily.Serif,
+                                fontSize = 14.sp,
+                                color = if (state.pointsRestantsGlobal < 0) VoyageurColors.ValeurCaracteristique else Color.Black,
+                                textAlign = TextAlign.End
+                            )
                         }
                     }
                 }
-                BarreDefilement(
-                    state = etatsListes[pagerState.currentPage],
-                    modifier = Modifier.align(Alignment.TopEnd).fillMaxHeight()
-                )
-            }
-        }
 
-        Surface(
-            color = VoyageurColors.ParcheminBase.copy(alpha = 0.3f),
-            shadowElevation = 0.dp,
-            modifier = Modifier.align(Alignment.BottomEnd).fillMaxWidth()
-        ) {
-            Column(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                horizontalAlignment = Alignment.End
-            ) {
-                Text(
-                    text = stringResource(Res.string.sorts_points_sorts, state.pointsSortsUtilises),
-                    fontFamily = FontFamily.Serif,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = VoyageurColors.NomCaracteristique,
-                    textAlign = TextAlign.End
-                )
-                Text(
-                    text = stringResource(Res.string.sorts_points_restants, state.pointsRestantsGlobal),
-                    fontFamily = FontFamily.Serif,
-                    fontSize = 14.sp,
-                    color = if (state.pointsRestantsGlobal < 0) VoyageurColors.ValeurCaracteristique else Color.Black,
-                    textAlign = TextAlign.End
-                )
+                val colCourante = colonnesAffichees.getOrNull(pagerState.currentPage)
+                val cleCourante = colCourante?.let { if (it.isConnu) "connu" else (it.voie?.name ?: it.titre) }
+                if (cleCourante != null) {
+                    BarreDefilement(
+                        state = etatPour(cleCourante),
+                        modifier = Modifier.align(Alignment.TopEnd).fillMaxHeight()
+                    )
+                }
             }
         }
     }
