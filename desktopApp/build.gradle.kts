@@ -45,6 +45,7 @@ compose.desktop {
             macOS {
                 bundleID = "com.jb.voyageur"
                 dockName = "Voyageur"
+                iconFile.set(project.file("src/main/resources/icon.icns"))
             }
 
             windows {
