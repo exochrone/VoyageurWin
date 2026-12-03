@@ -1,5 +1,6 @@
 *.iml
 *.jks
+*.old
 *.keystore
 .kotlin
 .gradle
