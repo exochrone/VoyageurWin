@@ -35,7 +35,7 @@ compose.desktop {
             linux {
                 iconFile.set(project.file("src/main/resources/icon.png"))
                 shortcut = true
-                menuGroup = "Games"
+                menuGroup = "Game;RolePlaying;"
                 packageName = "voyageur"
                 debMaintainer = "voyageur@3d6.fr"
                 appCategory = "Game"
